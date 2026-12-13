@@ -16,323 +16,113 @@
 
 *{box-sizing:border-box}
 
-body{
+body{margin:0;min-height:100vh;background:#08070c;color:#f5efff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 
- margin:0;
-
- min-height:100vh;
-
- background:#08070c;
-
- color:#f5efff;
-
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-
-}
-
-header{
-
- display:flex;
-
- justify-content:space-between;
-
- align-items:center;
-
- padding:22px 7%;
-
- border-bottom:1px solid #292032;
-
-}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 7%;border-bottom:1px solid #292032}
 
 .logo{font-size:25px;font-weight:800;letter-spacing:3px}
 
 .logo span{color:#ae7aff}
 
-.hero{
+.hero{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 20px}
 
- min-height:78vh;
-
- display:flex;
-
- flex-direction:column;
-
- align-items:center;
-
- justify-content:center;
-
- text-align:center;
-
- padding:35px 20px;
-
-}
-
-.crystal{
-
- font-size:76px;
-
- filter:drop-shadow(0 0 25px #9b55ff);
-
-}
+.crystal{font-size:76px;filter:drop-shadow(0 0 25px #9b55ff)}
 
 h1{font-size:clamp(42px,9vw,76px);margin:18px 0}
 
 h1 span{color:#b889ff}
 
-.subtitle{
+.subtitle{color:#a99bb8;max-width:480px;font-size:17px;line-height:1.7}
 
- color:#a99bb8;
+.buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:30px}
 
- max-width:480px;
-
- font-size:17px;
-
- line-height:1.7;
-
-}
-
-.buttons{
-
- display:flex;
-
- gap:12px;
-
- flex-wrap:wrap;
-
- justify-content:center;
-
- margin-top:30px;
-
-}
-
-button{
-
- padding:15px 25px;
-
- border-radius:14px;
-
- font-size:16px;
-
- font-weight:650;
-
- cursor:pointer;
-
-}
+button{padding:15px 25px;border-radius:14px;font-size:16px;font-weight:650;cursor:pointer}
 
 button:disabled{opacity:.5;cursor:wait}
 
-.primary{
+.primary{background:linear-gradient(135deg,#a66aff,#7137b8);color:white;border:0;box-shadow:0 0 25px #8c4bdd55}
 
- background:linear-gradient(135deg,#a66aff,#7137b8);
+.secondary{background:#17121f;color:#eee0ff;border:1px solid #49345f}
 
- color:white;
-
- border:0;
-
- box-shadow:0 0 25px #8c4bdd55;
-
-}
-
-.secondary{
-
- background:#17121f;
-
- color:#eee0ff;
-
- border:1px solid #49345f;
-
-}
-
-.glass{
-
- margin-top:25px;
-
- padding:22px;
-
- width:min(440px,90vw);
-
- background:#ffffff08;
-
- border:1px solid #ffffff20;
-
- border-radius:22px;
-
- backdrop-filter:blur(16px);
-
-}
+.glass{margin-top:25px;padding:22px;width:min(440px,90vw);background:#ffffff08;border:1px solid #ffffff20;border-radius:22px;backdrop-filter:blur(16px)}
 
 .feature{color:#c6b6d8;line-height:2}
 
-footer{
+footer{text-align:center;padding:25px;color:#776b85;font-size:13px}
 
- text-align:center;
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px;z-index:10}
 
- padding:25px;
+.modal-box{background:#17111f;border:1px solid #67418a;border-radius:20px;padding:25px;width:min(360px,100%)}
 
- color:#776b85;
+.modal-box input{width:100%;padding:14px;margin:9px 0;background:#09070e;border:1px solid #49345f;border-radius:10px;color:white;font-size:16px}
 
- font-size:13px;
+.close{float:right;background:none;color:white;border:0;padding:5px}
 
-}
-
-.modal{
-
- display:none;
-
- position:fixed;
-
- inset:0;
-
- background:#000b;
-
- align-items:center;
-
- justify-content:center;
-
- padding:20px;
-
- z-index:5;
-
-}
-
-.modal-box{
-
- background:#17111f;
-
- border:1px solid #67418a;
-
- border-radius:20px;
-
- padding:25px;
-
- width:min(360px,100%);
-
-}
-
-.modal-box input{
-
- width:100%;
-
- padding:14px;
-
- margin:9px 0;
-
- background:#09070e;
-
- border:1px solid #49345f;
-
- border-radius:10px;
-
- color:white;
-
- font-size:16px;
-
-}
-
-.close{
-
- float:right;
-
- background:none;
-
- color:white;
-
- border:0;
-
- padding:5px;
-
-}
-
-#status,#searchResult,#requestStatus{
-
- color:#c9a8ff;
-
- line-height:1.5;
-
- overflow-wrap:anywhere;
-
-}
+#status,#searchResult,#requestStatus{color:#c9a8ff;line-height:1.5;overflow-wrap:anywhere}
 
 #account{display:none}
 
-.search-input{
+.search-input{width:100%;padding:14px;background:#09070e;border:1px solid #49345f;border-radius:10px;color:white;font-size:16px;margin:10px 0}
 
- width:100%;
+#searchResult{padding:10px;min-height:35px}
 
- padding:14px;
+.request-card{background:#100c17;border:1px solid #49345f;border-radius:14px;padding:15px;margin:12px 0;text-align:left}
 
- background:#09070e;
+.request-name{color:#e4d1ff;font-weight:700;margin-bottom:12px;overflow-wrap:anywhere}
 
- border:1px solid #49345f;
+.request-actions{display:flex;gap:8px}
 
- border-radius:10px;
+.request-actions button{flex:1;padding:11px 8px;font-size:14px}
 
- color:white;
+.request-empty{color:#a99bb8;padding:15px 5px}
 
- font-size:16px;
+#messengerApp{display:none;min-height:calc(100vh - 75px);padding:12px 5% 110px;max-width:1100px;margin:auto}
 
- margin:10px 0;
+.yami-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid #7137b8}
 
-}
+.yami-brand{display:flex;align-items:center;gap:10px;color:#bd8aff;font-size:25px;font-weight:900;letter-spacing:3px}
 
-#searchResult{
+.yami-brand-crystal{font-size:35px;filter:drop-shadow(0 0 12px #9b55ff)}
 
- padding:10px;
+.yami-actions{display:flex;gap:10px}
 
- min-height:35px;
+.yami-icon{background:#171020;border:1px solid #58317f;color:#c49aff;border-radius:50%;width:45px;height:45px;padding:0;font-size:23px}
 
-}
+.yami-section{display:none;padding:20px 0}
 
-.request-card{
+.yami-section.active{display:block}
 
- background:#100c17;
+.yami-title{font-size:30px;margin:10px 0 25px;color:#f5efff}
 
- border:1px solid #49345f;
+.yami-empty{background:linear-gradient(145deg,#160d25,#09070e);border:1px solid #60358b;border-radius:22px;padding:35px 20px;text-align:center;margin-top:25px}
 
- border-radius:14px;
+.yami-empty-crystal{font-size:85px;filter:drop-shadow(0 0 22px #a34dff)}
 
- padding:15px;
+.yami-empty h2{font-size:26px}
 
- margin:12px 0;
+.yami-empty p{color:#a99bb8;line-height:1.6}
 
- text-align:left;
+.yami-nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;justify-content:space-around;background:#100b19f5;border:1px solid #58317f;border-radius:22px 22px 0 0;padding:10px 5px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(15px)}
 
-}
+.yami-nav button{flex:1;background:none;border:0;color:#a99bb8;font-size:12px;padding:8px 2px}
 
-.request-name{
+.yami-nav button span{display:block;font-size:24px;margin-bottom:5px}
 
- color:#e4d1ff;
+.yami-nav button.active{color:#c18aff;text-shadow:0 0 12px #a34dff}
 
- font-weight:700;
+#friendsPanel #account{display:block;width:100%;margin-top:10px}
 
- margin-bottom:12px;
+#account.glass{background:#ffffff08}
 
- overflow-wrap:anywhere;
+body.app-mode>header,body.app-mode>footer{display:none}
 
-}
+body.app-mode{background:radial-gradient(ellipse at top,#170d25 0%,#08070c 55%)}
 
-.request-actions{
+@media(min-width:700px){
 
- display:flex;
+.yami-nav{left:50%;transform:translateX(-50%);width:min(650px,90%);border-radius:22px;bottom:15px}
 
- gap:8px;
-
-}
-
-.request-actions button{
-
- flex:1;
-
- padding:11px 8px;
-
- font-size:14px;
-
-}
-
-.request-empty{
-
- color:#a99bb8;
-
- padding:15px 5px;
+#messengerApp{padding-top:20px}
 
 }
 
@@ -342,203 +132,181 @@ footer{
 
 <body>
 
-<header>
+<header><div class="logo">YAMI<span>✦</span></div></header>
 
- <div class="logo">YAMI<span>✦</span></div>
+<main class="hero" id="welcomeScreen">
 
-</header>
+<div class="crystal">💎</div>
 
-<main class="hero">
+<h1>Welcome to <span>Yami</span></h1>
 
- <div class="crystal">💎</div>
+<p class="subtitle">Твоё пространство для общения. Новые знакомства, сообщения и кристальная эстетика в одном месте.</p>
 
- <h1>Welcome to <span>Yami</span></h1>
+<div class="buttons" id="authButtons">
 
- <p class="subtitle">
+<button class="primary" onclick="openModal('register')">Создать аккаунт</button>
 
- Твоё пространство для общения.
+<button class="secondary" onclick="openModal('login')">Войти</button>
 
- Новые знакомства, сообщения и кристальная эстетика
+</div>
 
- в одном месте.
+<section class="glass" id="account">
 
- </p>
+<h3>✦ Добро пожаловать в Yami!</h3>
 
- <div class="buttons" id="authButtons">
+<p id="profileName"></p>
 
-  <button class="primary" onclick="openModal('register')">
+<div style="margin-top:25px">
 
-   Создать аккаунт
+<h3>🔎 Найти пользователя</h3>
 
-  </button>
+<input id="searchUsername" class="search-input" placeholder="Введи @username">
 
-  <button class="secondary" onclick="openModal('login')">
+<button class="primary" onclick="searchUser()" style="margin-top:10px;width:100%" id="searchButton">Найти</button>
 
-   Войти
+<p id="searchResult"></p>
 
-  </button>
+<button class="primary" id="addFriendButton" onclick="sendFriendRequest()" style="display:none;width:100%;margin-bottom:15px">💜 Добавить в друзья</button>
 
- </div>
+</div>
 
- <section class="glass" id="account">
+<div style="margin-top:25px;border-top:1px solid #49345f;padding-top:15px">
 
-  <h3>✦ Добро пожаловать в Yami!</h3>
+<h3>💌 Входящие заявки</h3>
 
-  <p id="profileName"></p>
+<button class="secondary" onclick="loadIncomingRequests()" id="refreshRequestsButton" style="width:100%">↻ Обновить заявки</button>
 
-  <div style="margin-top:25px">
+<div id="incomingRequests"><p class="request-empty">Загружаем заявки...</p></div>
 
-   <h3>🔎 Найти пользователя</h3>
+<p id="requestStatus"></p>
 
-   <input
+</div>
 
-    id="searchUsername"
+<button class="secondary" onclick="logout()">Выйти</button>
 
-    class="search-input"
+</section>
 
-    placeholder="Введи @username"
+<section class="glass">
 
-   >
+<h3>✦ Yami Messenger</h3>
 
-   <button
+<div class="feature">◈ Личные сообщения<br>◈ Yami Friends<br>◈ Yami Crystal Collection<br>◈ Твоя индивидуальная тема</div>
 
-    class="primary"
-
-    onclick="searchUser()"
-
-    style="margin-top:10px;width:100%"
-
-    id="searchButton"
-
-   >
-
-    Найти
-
-   </button>
-
-   <p id="searchResult"></p>
-
-   <button
-
-    class="primary"
-
-    id="addFriendButton"
-
-    onclick="sendFriendRequest()"
-
-    style="display:none;width:100%;margin-bottom:15px"
-
-   >
-
-    💜 Добавить в друзья
-
-   </button>
-
-  </div>
-
-  <div style="margin-top:25px;border-top:1px solid #49345f;padding-top:15px">
-
-   <h3>💌 Входящие заявки</h3>
-
-   <button
-
-    class="secondary"
-
-    onclick="loadIncomingRequests()"
-
-    id="refreshRequestsButton"
-
-    style="width:100%"
-
-   >
-
-    ↻ Обновить заявки
-
-   </button>
-
-   <div id="incomingRequests">
-
-    <p class="request-empty">Загружаем заявки...</p>
-
-   </div>
-
-   <p id="requestStatus"></p>
-
-  </div>
-
-  <button class="secondary" onclick="logout()">
-
-   Выйти
-
-  </button>
-
- </section>
-
- <section class="glass">
-
-  <h3>✦ Yami Messenger</h3>
-
-  <div class="feature">
-
-   ◈ Личные сообщения<br>
-
-   ◈ Yami Friends<br>
-
-   ◈ Yami Crystal Collection<br>
-
-   ◈ Твоя индивидуальная тема
-
-  </div>
-
- </section>
+</section>
 
 </main>
 
-<footer>
+<main id="messengerApp">
 
- Yami Messenger © 2026 · Made with 💜
+<div class="yami-header">
 
-</footer>
+<div class="yami-brand"><span class="yami-brand-crystal">💎</span>YAMI ✦</div>
+
+<div class="yami-actions">
+
+<button class="yami-icon" aria-label="Чаты" onclick="switchTab('chats')">⌕</button>
+
+<button class="yami-icon" aria-label="Друзья" onclick="switchTab('friends')">＋</button>
+
+</div>
+
+</div>
+
+<section id="chatsSection" class="yami-section active">
+
+<h1 class="yami-title">💬 Чаты</h1>
+
+<div class="yami-empty">
+
+<div class="yami-empty-crystal">💎</div>
+
+<h2>Пока пусто</h2>
+
+<p>Твои переписки появятся здесь.</p>
+
+</div>
+
+</section>
+
+<section id="friendsSection" class="yami-section">
+
+<h1 class="yami-title">👥 Друзья</h1>
+
+<div id="friendsPanel"></div>
+
+</section>
+
+<section id="crystalsSection" class="yami-section">
+
+<h1 class="yami-title">💎 Кристаллы</h1>
+
+<div class="yami-empty">
+
+<div class="yami-empty-crystal">💎</div>
+
+<h2>Yami Crystal Collection</h2>
+
+<p>Твоя коллекция кристаллов скоро появится здесь.</p>
+
+</div>
+
+</section>
+
+<section id="profileSection" class="yami-section">
+
+<h1 class="yami-title">👤 Профиль</h1>
+
+<div class="yami-empty">
+
+<div class="yami-empty-crystal">💎</div>
+
+<h2 id="appProfileName">Yami User</h2>
+
+<p>Твой профиль Yami Messenger.</p>
+
+<button class="secondary" onclick="logout()">Выйти из аккаунта</button>
+
+</div>
+
+</section>
+
+</main>
+
+<nav class="yami-nav" id="yamiNav" style="display:none">
+
+<button class="active" onclick="switchTab('chats')"><span>▣</span>Чаты</button>
+
+<button onclick="switchTab('friends')"><span>♟</span>Друзья</button>
+
+<button onclick="switchTab('crystals')"><span>◇</span>Кристаллы</button>
+
+<button onclick="switchTab('profile')"><span>◉</span>Профиль</button>
+
+</nav>
+
+<footer>Yami Messenger © 2026 · Made with 💜</footer>
 
 <div class="modal" id="modal">
 
- <div class="modal-box">
+<div class="modal-box">
 
-  <button class="close" onclick="closeModal()">✕</button>
+<button class="close" onclick="closeModal()">✕</button>
 
-  <h2 id="modalTitle">Yami</h2>
+<h2 id="modalTitle">Yami</h2>
 
-  <p id="modalText"></p>
+<p id="modalText"></p>
 
-  <div id="usernameField">
+<div id="usernameField"><input id="username" placeholder="Уникальный @username" autocomplete="username"></div>
 
-   <input id="username" placeholder="Уникальный @username">
+<input id="email" type="email" placeholder="Электронная почта" autocomplete="email">
 
-  </div>
+<input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
 
-  <input id="email" type="email" placeholder="Электронная почта">
+<button class="primary" id="submitButton" style="width:100%" onclick="submitAuth()">Продолжить</button>
 
-  <input id="password" type="password" placeholder="Пароль">
+<p id="status"></p>
 
-  <button
-
-   class="primary"
-
-   id="submitButton"
-
-   style="width:100%"
-
-   onclick="submitAuth()"
-
-  >
-
-   Продолжить
-
-  </button>
-
-  <p id="status"></p>
-
- </div>
+</div>
 
 </div>
 
@@ -546,19 +314,11 @@ footer{
 
 <script>
 
-// SUPABASE CONNECTION
-
 const SUPABASE_URL = "https://exssfzwkbslkjznricwq.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_KNKB83sUk-d9W50qQO07Gg_PlZH6GGA";
 
-const client = window.supabase.createClient(
-
- SUPABASE_URL,
-
- SUPABASE_KEY
-
-);
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let authMode = "login";
 
@@ -566,657 +326,413 @@ let foundUserId = null;
 
 let foundUsername = null;
 
-// REGISTRATION AND LOGIN
+function showMessenger(name){
 
-async function submitAuth(){
+document.body.classList.add("app-mode");
 
- const email = document.getElementById("email").value.trim();
+document.getElementById("welcomeScreen").style.display = "none";
 
- const password = document.getElementById("password").value;
+document.getElementById("messengerApp").style.display = "block";
 
- const username = document.getElementById("username").value.trim().toLowerCase();
+document.getElementById("yamiNav").style.display = "flex";
 
- const status = document.getElementById("status");
+document.getElementById("appProfileName").textContent = "@" + name;
 
- const button = document.getElementById("submitButton");
+document.getElementById("profileName").textContent = "@" + name;
 
- if(!email || !password){
+const account = document.getElementById("account");
 
-  status.textContent = "Заполни почту и пароль.";
+document.getElementById("friendsPanel").appendChild(account);
 
-  return;
+account.style.display = "block";
 
- }
+switchTab("chats");
 
- if(password.length < 6){
-
-  status.textContent = "Пароль должен содержать минимум 6 символов.";
-
-  return;
-
- }
-
- if(authMode === "register" && !/^[a-z0-9_]{3,20}$/.test(username)){
-
-  status.textContent = "Username: 3–20 символов, английские буквы, цифры и _";
-
-  return;
-
- }
-
- button.disabled = true;
-
- status.textContent = "Подключаемся...";
-
- try{
-
-  let result;
-
-  if(authMode === "register"){
-
-   result = await client.auth.signUp({
-
-    email:email,
-
-    password:password,
-
-    options:{
-
-     data:{username:username}
-
-    }
-
-   });
-
-  }else{
-
-   result = await client.auth.signInWithPassword({
-
-    email:email,
-
-    password:password
-
-   });
-
-  }
-
-  if(result.error) throw result.error;
-
-  if(authMode === "register" && !result.data.session){
-
-   status.textContent = "Аккаунт создан! Проверь почту и подтверди адрес.";
-
-   return;
-
-  }
-
-  closeModal();
-
-  await showAccount();
-
- }catch(error){
-
-  status.textContent = "Ошибка: " + error.message;
-
- }finally{
-
-  button.disabled = false;
-
- }
+loadIncomingRequests();
 
 }
 
-// USER PROFILE
+function showWelcome(){
 
-async function showAccount(){
+document.body.classList.remove("app-mode");
 
- try{
+document.getElementById("messengerApp").style.display = "none";
 
-  const {data,error} = await client.auth.getUser();
+document.getElementById("yamiNav").style.display = "none";
 
-  if(error) throw error;
+document.getElementById("welcomeScreen").style.display = "flex";
 
-  const user = data.user;
+document.getElementById("authButtons").style.display = "flex";
 
-  if(!user) return;
-
-  const {data:profile,error:profileError} = await client
-
-   .from("profiles")
-
-   .select("username")
-
-   .eq("id",user.id)
-
-   .maybeSingle();
-
-  if(profileError) throw profileError;
-
-  const name =
-
-   profile?.username ||
-
-   user.user_metadata?.username ||
-
-   user.email;
-
-  document.getElementById("authButtons").style.display = "none";
-
-  document.getElementById("account").style.display = "block";
-
-  document.getElementById("profileName").textContent = "@" + name;
-
-  loadIncomingRequests();
-
- }catch(error){
-
-  console.error("Profile error:",error);
-
- }
+document.getElementById("account").style.display = "none";
 
 }
 
-// SEARCH USERS
+function switchTab(tab){
 
-async function searchUser(){
+const tabs = ["chats","friends","crystals","profile"];
 
- const input = document.getElementById("searchUsername");
+tabs.forEach(name=>{
 
- const result = document.getElementById("searchResult");
-
- const button = document.getElementById("searchButton");
-
- const addButton = document.getElementById("addFriendButton");
-
- const username = input.value.trim().replace(/^@/,"").toLowerCase();
-
- foundUserId = null;
-
- foundUsername = null;
-
- addButton.style.display = "none";
-
- if(!username){
-
-  result.textContent = "Введи username.";
-
-  return;
-
- }
-
- if(!/^[a-z0-9_]{3,20}$/.test(username)){
-
-  result.textContent = "Неверный формат username.";
-
-  return;
-
- }
-
- button.disabled = true;
-
- result.textContent = "🔎 Ищем пользователя...";
-
- try{
-
-  const {data,error} = await client
-
-   .from("profiles")
-
-   .select("id,username")
-
-   .eq("username",username)
-
-   .maybeSingle();
-
-  if(error) throw error;
-
-  if(!data){
-
-   result.textContent = "Пользователь не найден.";
-
-   return;
-
-  }
-
-  const {data:userData,error:userError} = await client.auth.getUser();
-
-  if(userError) throw userError;
-
-  if(!userData.user) throw new Error("Сначала войди в аккаунт.");
-
-  if(data.id === userData.user.id){
-
-   result.textContent = "💜 Это твой собственный профиль!";
-
-   return;
-
-  }
-
-  foundUserId = data.id;
-
-  foundUsername = data.username;
-
-  result.textContent = "💜 Найден пользователь: @" + data.username;
-
-  addButton.style.display = "block";
-
- }catch(error){
-
-  result.textContent = "Ошибка поиска: " + error.message;
-
- }finally{
-
-  button.disabled = false;
-
- }
-
-}
-
-// SEND FRIEND REQUEST
-
-async function sendFriendRequest(){
-
- const button = document.getElementById("addFriendButton");
-
- const result = document.getElementById("searchResult");
-
- if(!foundUserId){
-
-  result.textContent = "Сначала найди пользователя.";
-
-  return;
-
- }
-
- button.disabled = true;
-
- result.textContent = "💜 Отправляем заявку...";
-
- try{
-
-  const {data:userData,error:userError} = await client.auth.getUser();
-
-  if(userError) throw userError;
-
-  const currentUser = userData.user;
-
-  if(!currentUser){
-
-   throw new Error("Сначала войди в аккаунт.");
-
-  }
-
-  if(currentUser.id === foundUserId){
-
-   throw new Error("Нельзя добавить самого себя.");
-
-  }
-
-  const {data:outgoing,error:outgoingError} = await client
-
-   .from("friend_requests")
-
-   .select("id,status")
-
-   .eq("sender_id",currentUser.id)
-
-   .eq("receiver_id",foundUserId)
-
-   .maybeSingle();
-
-  if(outgoingError) throw outgoingError;
-
-  if(outgoing){
-
-   if(outgoing.status === "pending"){
-
-    result.textContent = "💜 Заявка этому пользователю уже отправлена.";
-
-   }else if(outgoing.status === "accepted"){
-
-    result.textContent = "💜 Вы уже друзья!";
-
-   }else{
-
-    result.textContent = "Эта заявка уже была отклонена.";
-
-   }
-
-   return;
-
-  }
-
-  const {data:incoming,error:incomingError} = await client
-
-   .from("friend_requests")
-
-   .select("id,status")
-
-   .eq("sender_id",foundUserId)
-
-   .eq("receiver_id",currentUser.id)
-
-   .maybeSingle();
-
-  if(incomingError) throw incomingError;
-
-  if(incoming && incoming.status === "pending"){
-
-   result.textContent = "💜 Этот пользователь уже отправил тебе заявку. Посмотри входящие заявки!";
-
-   return;
-
-  }
-
-  const {error:insertError} = await client
-
-   .from("friend_requests")
-
-   .insert({
-
-    sender_id:currentUser.id,
-
-    receiver_id:foundUserId,
-
-    status:"pending"
-
-   });
-
-  if(insertError) throw insertError;
-
-  result.textContent = "💜 Заявка отправлена пользователю @" + foundUsername + "!";
-
-  button.style.display = "none";
-
- }catch(error){
-
-  result.textContent = "Ошибка отправки: " + error.message;
-
- }finally{
-
-  button.disabled = false;
-
- }
-
-}
-
-// LOAD INCOMING REQUESTS
-
-async function loadIncomingRequests(){
-
- const container = document.getElementById("incomingRequests");
-
- const refreshButton = document.getElementById("refreshRequestsButton");
-
- const status = document.getElementById("requestStatus");
-
- container.textContent = "Загружаем заявки...";
-
- status.textContent = "";
-
- refreshButton.disabled = true;
-
- try{
-
-  const {data:userData,error:userError} = await client.auth.getUser();
-
-  if(userError) throw userError;
-
-  const user = userData.user;
-
-  if(!user){
-
-   container.textContent = "Войди в аккаунт, чтобы видеть заявки.";
-
-   return;
-
-  }
-
-  const {data:requests,error:requestsError} = await client
-
-   .from("friend_requests")
-
-   .select("id,sender_id,created_at")
-
-   .eq("receiver_id",user.id)
-
-   .eq("status","pending")
-
-   .order("created_at",{ascending:false});
-
-  if(requestsError) throw requestsError;
-
-  container.replaceChildren();
-
-  if(!requests || requests.length === 0){
-
-   const empty = document.createElement("p");
-
-   empty.className = "request-empty";
-
-   empty.textContent = "Пока нет входящих заявок 💜";
-
-   container.appendChild(empty);
-
-   return;
-
-  }
-
-  const senderIds = [...new Set(requests.map(request => request.sender_id))];
-
-  const {data:profiles,error:profilesError} = await client
-
-   .from("profiles")
-
-   .select("id,username")
-
-   .in("id",senderIds);
-
-  if(profilesError) throw profilesError;
-
-  const namesById = new Map(
-
-   (profiles || []).map(profile => [profile.id,profile.username])
-
-  );
-
-  requests.forEach(request => {
-
-   const card = document.createElement("div");
-
-   card.className = "request-card";
-
-   const name = document.createElement("div");
-
-   name.className = "request-name";
-
-   name.textContent = "💜 @" + (namesById.get(request.sender_id) || "пользователь");
-
-   const actions = document.createElement("div");
-
-   actions.className = "request-actions";
-
-   const acceptButton = document.createElement("button");
-
-   acceptButton.className = "primary";
-
-   acceptButton.textContent = "Принять";
-
-   acceptButton.addEventListener("click",() => {
-
-    respondToRequest(request.id,"accepted");
-
-   });
-
-   const rejectButton = document.createElement("button");
-
-   rejectButton.className = "secondary";
-
-   rejectButton.textContent = "Отклонить";
-
-   rejectButton.addEventListener("click",() => {
-
-    respondToRequest(request.id,"rejected");
-
-   });
-
-   actions.appendChild(acceptButton);
-
-   actions.appendChild(rejectButton);
-
-   card.appendChild(name);
-
-   card.appendChild(actions);
-
-   container.appendChild(card);
-
-  });
-
- }catch(error){
-
-  container.textContent = "Ошибка загрузки заявок: " + error.message;
-
- }finally{
-
-  refreshButton.disabled = false;
-
- }
-
-}
-
-// ACCEPT OR REJECT REQUEST
-
-async function respondToRequest(requestId,newStatus){
-
- const status = document.getElementById("requestStatus");
-
- status.textContent = newStatus === "accepted"
-
-  ? "💜 Принимаем заявку..."
-
-  : "Отклоняем заявку...";
-
- try{
-
-  const {error} = await client.rpc(
-
-   "respond_to_friend_request",
-
-   {
-
-    p_request_id:requestId,
-
-    p_status:newStatus
-
-   }
-
-  );
-
-  if(error) throw error;
-
-  status.textContent = newStatus === "accepted"
-
-   ? "💜 Заявка принята! Теперь вы друзья."
-
-   : "Заявка отклонена.";
-
-  await loadIncomingRequests();
-
- }catch(error){
-
-  status.textContent = "Ошибка: " + error.message;
-
- }
-
-}
-
-// LOGOUT
-
-async function logout(){
-
- const {error} = await client.auth.signOut();
-
- if(error){
-
-  alert(error.message);
-
-  return;
-
- }
-
- document.getElementById("account").style.display = "none";
-
- document.getElementById("authButtons").style.display = "flex";
-
- document.getElementById("searchResult").textContent = "";
-
- document.getElementById("searchUsername").value = "";
-
- document.getElementById("addFriendButton").style.display = "none";
-
- document.getElementById("incomingRequests").textContent = "";
-
- document.getElementById("requestStatus").textContent = "";
-
- foundUserId = null;
-
- foundUsername = null;
-
-}
-
-// MODAL
-
-function openModal(type){
-
- authMode = type;
-
- document.getElementById("modal").style.display = "flex";
-
- document.getElementById("modalTitle").textContent =
-
-  type === "register" ? "Создать аккаунт" : "Войти в Yami";
-
- document.getElementById("modalText").textContent =
-
-  type === "register" ? "Добро пожаловать в Yami!" : "Рады снова тебя видеть!";
-
- document.getElementById("usernameField").style.display =
-
-  type === "register" ? "block" : "none";
-
- document.getElementById("status").textContent = "";
-
-}
-
-function closeModal(){
-
- document.getElementById("modal").style.display = "none";
-
-}
-
-// AUTH STATE
-
-client.auth.onAuthStateChange((event,session)=>{
-
- if(session){
-
-  document.getElementById("authButtons").style.display = "none";
-
-  document.getElementById("account").style.display = "block";
-
-  setTimeout(showAccount,0);
-
- }else{
-
-  document.getElementById("account").style.display = "none";
-
-  document.getElementById("authButtons").style.display = "flex";
-
- }
+document.getElementById(name+"Section").classList.toggle("active",name===tab);
 
 });
 
-// INITIAL SESSION CHECK
+document.querySelectorAll(".yami-nav button").forEach((button,index)=>{
+
+button.classList.toggle("active",tabs[index]===tab);
+
+});
+
+}
+
+async function submitAuth(){
+
+const email = document.getElementById("email").value.trim();
+
+const password = document.getElementById("password").value;
+
+const username = document.getElementById("username").value.trim().toLowerCase();
+
+const status = document.getElementById("status");
+
+const button = document.getElementById("submitButton");
+
+if(!email || !password){status.textContent="Заполни почту и пароль.";return;}
+
+if(password.length<6){status.textContent="Пароль должен содержать минимум 6 символов.";return;}
+
+if(authMode==="register" && !/^[a-z0-9_]{3,20}$/.test(username)){
+
+status.textContent="Username: 3–20 символов, английские буквы, цифры и _";return;
+
+}
+
+button.disabled=true;
+
+status.textContent="Подключаемся...";
+
+try{
+
+let result;
+
+if(authMode==="register"){
+
+result=await client.auth.signUp({email,password,options:{data:{username}}});
+
+}else{
+
+result=await client.auth.signInWithPassword({email,password});
+
+}
+
+if(result.error) throw result.error;
+
+if(authMode==="register" && !result.data.session){
+
+status.textContent="Аккаунт создан! Проверь почту и подтверди адрес. Затем войди.";
+
+return;
+
+}
+
+closeModal();
+
+await showAccount();
+
+}catch(error){
+
+status.textContent="Ошибка: "+error.message;
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
+
+async function showAccount(){
+
+try{
+
+const {data,error}=await client.auth.getUser();
+
+if(error) throw error;
+
+const user=data.user;
+
+if(!user){showWelcome();return;}
+
+const {data:profile,error:profileError}=await client.from("profiles").select("username").eq("id",user.id).maybeSingle();
+
+if(profileError) throw profileError;
+
+const name=profile?.username || user.user_metadata?.username || user.email || "user";
+
+showMessenger(name);
+
+}catch(error){
+
+console.error("Profile error:",error);
+
+const status=document.getElementById("status");
+
+status.textContent="Не удалось загрузить профиль: "+error.message;
+
+}
+
+}
+
+async function searchUser(){
+
+const input=document.getElementById("searchUsername");
+
+const result=document.getElementById("searchResult");
+
+const button=document.getElementById("searchButton");
+
+const addButton=document.getElementById("addFriendButton");
+
+const username=input.value.trim().replace(/^@/,"").toLowerCase();
+
+foundUserId=null;foundUsername=null;addButton.style.display="none";
+
+if(!username){result.textContent="Введи username.";return;}
+
+if(!/^[a-z0-9_]{3,20}$/.test(username)){result.textContent="Неверный формат username.";return;}
+
+button.disabled=true;result.textContent="🔎 Ищем пользователя...";
+
+try{
+
+const {data,error}=await client.from("profiles").select("id,username").eq("username",username).maybeSingle();
+
+if(error) throw error;
+
+if(!data){result.textContent="Пользователь не найден.";return;}
+
+const {data:userData,error:userError}=await client.auth.getUser();
+
+if(userError) throw userError;
+
+if(!userData.user) throw new Error("Сначала войди в аккаунт.");
+
+if(data.id===userData.user.id){result.textContent="💜 Это твой собственный профиль!";return;}
+
+foundUserId=data.id;foundUsername=data.username;
+
+result.textContent="💜 Найден пользователь: @"+data.username;
+
+addButton.style.display="block";
+
+}catch(error){result.textContent="Ошибка поиска: "+error.message;}
+
+finally{button.disabled=false;}
+
+}
+
+async function sendFriendRequest(){
+
+const button=document.getElementById("addFriendButton");
+
+const result=document.getElementById("searchResult");
+
+if(!foundUserId){result.textContent="Сначала найди пользователя.";return;}
+
+button.disabled=true;result.textContent="💜 Отправляем заявку...";
+
+try{
+
+const {data:userData,error:userError}=await client.auth.getUser();
+
+if(userError) throw userError;
+
+const currentUser=userData.user;
+
+if(!currentUser) throw new Error("Сначала войди в аккаунт.");
+
+if(currentUser.id===foundUserId) throw new Error("Нельзя добавить самого себя.");
+
+const {data:outgoing,error:outgoingError}=await client.from("friend_requests").select("id,status").eq("sender_id",currentUser.id).eq("receiver_id",foundUserId).maybeSingle();
+
+if(outgoingError) throw outgoingError;
+
+if(outgoing){
+
+if(outgoing.status==="pending") result.textContent="💜 Заявка этому пользователю уже отправлена.";
+
+else if(outgoing.status==="accepted") result.textContent="💜 Вы уже друзья!";
+
+else result.textContent="Эта заявка уже была отклонена.";
+
+return;
+
+}
+
+const {data:incoming,error:incomingError}=await client.from("friend_requests").select("id,status").eq("sender_id",foundUserId).eq("receiver_id",currentUser.id).maybeSingle();
+
+if(incomingError) throw incomingError;
+
+if(incoming && incoming.status==="pending"){
+
+result.textContent="💜 Этот пользователь уже отправил тебе заявку. Посмотри входящие заявки!";return;
+
+}
+
+const {error:insertError}=await client.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:foundUserId,status:"pending"});
+
+if(insertError) throw insertError;
+
+result.textContent="💜 Заявка отправлена пользователю @"+foundUsername+"!";
+
+button.style.display="none";
+
+}catch(error){result.textContent="Ошибка отправки: "+error.message;}
+
+finally{button.disabled=false;}
+
+}
+
+async function loadIncomingRequests(){
+
+const container=document.getElementById("incomingRequests");
+
+const refreshButton=document.getElementById("refreshRequestsButton");
+
+const status=document.getElementById("requestStatus");
+
+if(!container || !refreshButton || !status) return;
+
+container.textContent="Загружаем заявки...";status.textContent="";refreshButton.disabled=true;
+
+try{
+
+const {data:userData,error:userError}=await client.auth.getUser();
+
+if(userError) throw userError;
+
+const user=userData.user;
+
+if(!user){container.textContent="Войди в аккаунт, чтобы видеть заявки.";return;}
+
+const {data:requests,error:requestsError}=await client.from("friend_requests").select("id,sender_id,created_at").eq("receiver_id",user.id).eq("status","pending").order("created_at",{ascending:false});
+
+if(requestsError) throw requestsError;
+
+container.replaceChildren();
+
+if(!requests || requests.length===0){
+
+const empty=document.createElement("p");empty.className="request-empty";empty.textContent="Пока нет входящих заявок 💜";container.appendChild(empty);return;
+
+}
+
+const senderIds=[...new Set(requests.map(request=>request.sender_id))];
+
+const {data:profiles,error:profilesError}=await client.from("profiles").select("id,username").in("id",senderIds);
+
+if(profilesError) throw profilesError;
+
+const namesById=new Map((profiles||[]).map(profile=>[profile.id,profile.username]));
+
+requests.forEach(request=>{
+
+const card=document.createElement("div");card.className="request-card";
+
+const name=document.createElement("div");name.className="request-name";
+
+name.textContent="💜 @"+(namesById.get(request.sender_id)||"пользователь");
+
+const actions=document.createElement("div");actions.className="request-actions";
+
+const acceptButton=document.createElement("button");acceptButton.className="primary";acceptButton.textContent="Принять";
+
+acceptButton.addEventListener("click",()=>respondToRequest(request.id,"accepted"));
+
+const rejectButton=document.createElement("button");rejectButton.className="secondary";rejectButton.textContent="Отклонить";
+
+rejectButton.addEventListener("click",()=>respondToRequest(request.id,"rejected"));
+
+actions.append(acceptButton,rejectButton);card.append(name,actions);container.appendChild(card);
+
+});
+
+}catch(error){container.textContent="Ошибка загрузки заявок: "+error.message;}
+
+finally{refreshButton.disabled=false;}
+
+}
+
+async function respondToRequest(requestId,newStatus){
+
+const status=document.getElementById("requestStatus");
+
+status.textContent=newStatus==="accepted"?"💜 Принимаем заявку...":"Отклоняем заявку...";
+
+try{
+
+const {error}=await client.rpc("respond_to_friend_request",{p_request_id:requestId,p_status:newStatus});
+
+if(error) throw error;
+
+status.textContent=newStatus==="accepted"?"💜 Заявка принята! Теперь вы друзья.":"Заявка отклонена.";
+
+await loadIncomingRequests();
+
+}catch(error){status.textContent="Ошибка: "+error.message;}
+
+}
+
+async function logout(){
+
+const {error}=await client.auth.signOut();
+
+if(error){alert(error.message);return;}
+
+document.getElementById("searchResult").textContent="";
+
+document.getElementById("searchUsername").value="";
+
+document.getElementById("addFriendButton").style.display="none";
+
+document.getElementById("incomingRequests").textContent="";
+
+document.getElementById("requestStatus").textContent="";
+
+foundUserId=null;foundUsername=null;
+
+showWelcome();
+
+}
+
+function openModal(type){
+
+authMode=type;
+
+document.getElementById("modal").style.display="flex";
+
+document.getElementById("modalTitle").textContent=type==="register"?"Создать аккаунт":"Войти в Yami";
+
+document.getElementById("modalText").textContent=type==="register"?"Добро пожаловать в Yami!":"Рады снова тебя видеть!";
+
+document.getElementById("usernameField").style.display=type==="register"?"block":"none";
+
+document.getElementById("status").textContent="";
+
+document.getElementById("password").value="";
+
+}
+
+function closeModal(){document.getElementById("modal").style.display="none";}
+
+client.auth.onAuthStateChange((event,session)=>{
+
+if(session){setTimeout(showAccount,0);}
+
+else{showWelcome();}
+
+});
 
 showAccount();
 
