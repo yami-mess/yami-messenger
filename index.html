@@ -164,8 +164,6 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 .profile-card .secondary{background:#170d24;color:#e8d4ff;border:1px solid #62358a}
 
-/* ЛИЧНЫЕ ЧАТЫ */
-
 .chat-list{display:flex;flex-direction:column;gap:12px}
 
 .chat-person{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:15px;background:linear-gradient(120deg,#160b25,#090510);border:1px solid #51257a;border-radius:18px;color:#f5efff}
@@ -202,7 +200,13 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 .message-row.mine .message-bubble{background:linear-gradient(135deg,#57228a,#35115d);border-color:#9853cf;border-radius:17px 17px 5px 17px}
 
-.message-time{font-size:10px;color:#c4a4df;text-align:right;margin-top:5px;opacity:.85}
+.message-meta{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}
+
+.message-time{font-size:10px;color:#c4a4df;text-align:right;opacity:.85}
+
+.message-status{font-size:10px;color:#c4a4df;text-align:right}
+
+.message-status.read{color:#e0a0ff;text-shadow:0 0 8px #c46aff88}
 
 .message-date-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0 7px;color:#bd96df;font-size:11px;font-weight:650;letter-spacing:.5px}
 
@@ -503,6 +507,10 @@ let messageChannel=null;
 let knownMessageIds=new Set();
 
 let lastRenderedDateKey=null;
+
+let messageElements=new Map();
+
+let markingMessagesRead=false;
 
 function el(id){return document.getElementById(id)}
 
@@ -1034,6 +1042,8 @@ async function openConversation(userId,username){
 
  knownMessageIds=new Set();
 
+ messageElements=new Map();
+
  lastRenderedDateKey=null;
 
  el("chatList").style.display="none";
@@ -1050,7 +1060,11 @@ async function openConversation(userId,username){
 
  await loadMessages();
 
+ if(!currentChatUser||currentChatUser.id!==userId)return;
+
  subscribeToMessages();
+
+ await markIncomingMessagesRead();
 
 }
 
@@ -1061,6 +1075,8 @@ function closeConversation(){
  currentChatUser=null;
 
  knownMessageIds.clear();
+
+ messageElements.clear();
 
  lastRenderedDateKey=null;
 
@@ -1140,6 +1156,66 @@ function addDateDivider(date){
 
 }
 
+/* ОТОБРАЖЕНИЕ СТАТУСА */
+
+function updateMessageStatus(messageId,readAt){
+
+ const entry=messageElements.get(messageId);
+
+ if(!entry||!entry.status)return;
+
+ if(readAt){
+
+  entry.status.textContent="✓✓ Прочитано";
+
+  entry.status.classList.add("read");
+
+ }else{
+
+  entry.status.textContent="✓ Отправлено";
+
+  entry.status.classList.remove("read");
+
+ }
+
+}
+
+/* ПОМЕТКА ВХОДЯЩИХ СООБЩЕНИЙ ПРОЧИТАННЫМИ */
+
+async function markIncomingMessagesRead(){
+
+ if(markingMessagesRead||!currentChatUser||!currentUser)return;
+
+ markingMessagesRead=true;
+
+ const chatId=currentChatUser.id;
+
+ try{
+
+  const {error}=await client.from("messages")
+
+   .update({read_at:new Date().toISOString()})
+
+   .eq("sender_id",chatId)
+
+   .eq("receiver_id",currentUser.id)
+
+   .is("read_at",null);
+
+  if(error)throw error;
+
+ }catch(error){
+
+  console.error("Не удалось отметить сообщения прочитанными:",error);
+
+ }finally{
+
+  markingMessagesRead=false;
+
+ }
+
+}
+
 /* ИСТОРИЯ СООБЩЕНИЙ */
 
 async function loadMessages(){
@@ -1156,11 +1232,11 @@ async function loadMessages(){
 
   const [sent,received]=await Promise.all([
 
-   client.from("messages").select("id,sender_id,receiver_id,content,created_at")
+   client.from("messages").select("id,sender_id,receiver_id,content,created_at,read_at")
 
     .eq("sender_id",currentUser.id).eq("receiver_id",currentChatUser.id).order("created_at",{ascending:true}),
 
-   client.from("messages").select("id,sender_id,receiver_id,content,created_at")
+   client.from("messages").select("id,sender_id,receiver_id,content,created_at,read_at")
 
     .eq("sender_id",currentChatUser.id).eq("receiver_id",currentUser.id).order("created_at",{ascending:true})
 
@@ -1175,6 +1251,8 @@ async function loadMessages(){
   list.replaceChildren();
 
   knownMessageIds.clear();
+
+  messageElements.clear();
 
   lastRenderedDateKey=null;
 
@@ -1210,7 +1288,13 @@ async function loadMessages(){
 
 function renderMessage(message){
 
- if(knownMessageIds.has(message.id))return;
+ if(knownMessageIds.has(message.id)){
+
+  updateMessageStatus(message.id,message.read_at);
+
+  return;
+
+ }
 
  knownMessageIds.add(message.id);
 
@@ -1234,9 +1318,11 @@ function renderMessage(message){
 
  }
 
+ const isMine=message.sender_id===currentUser.id;
+
  const row=document.createElement("div");
 
- row.className="message-row"+(message.sender_id===currentUser.id?" mine":"");
+ row.className="message-row"+(isMine?" mine":"");
 
  const bubble=document.createElement("div");
 
@@ -1245,6 +1331,10 @@ function renderMessage(message){
  const content=document.createElement("div");
 
  content.textContent=message.content;
+
+ const meta=document.createElement("div");
+
+ meta.className="message-meta";
 
  const time=document.createElement("div");
 
@@ -1258,11 +1348,31 @@ function renderMessage(message){
 
  });
 
- bubble.append(content,time);
+ meta.appendChild(time);
+
+ let status=null;
+
+ if(isMine){
+
+  status=document.createElement("div");
+
+  status.className="message-status";
+
+  status.textContent=message.read_at?"✓✓ Прочитано":"✓ Отправлено";
+
+  if(message.read_at)status.classList.add("read");
+
+  meta.appendChild(status);
+
+ }
+
+ bubble.append(content,meta);
 
  row.appendChild(bubble);
 
  list.appendChild(row);
+
+ messageElements.set(message.id,{row,status});
 
  scrollMessagesToBottom();
 
@@ -1276,7 +1386,7 @@ function scrollMessagesToBottom(){
 
 }
 
-/* REALTIME */
+/* REALTIME: НОВЫЕ СООБЩЕНИЯ И ИЗМЕНЕНИЕ СТАТУСОВ */
 
 function subscribeToMessages(){
 
@@ -1300,7 +1410,13 @@ function subscribeToMessages(){
 
    const m=payload.new;
 
-   if(currentChatUser&&m.sender_id===currentChatUser.id&&m.receiver_id===currentUser.id)renderMessage(m);
+   if(currentChatUser&&m.sender_id===currentChatUser.id&&m.receiver_id===currentUser.id){
+
+    renderMessage(m);
+
+    markIncomingMessagesRead();
+
+   }
 
   })
 
@@ -1315,6 +1431,24 @@ function subscribeToMessages(){
    const m=payload.new;
 
    if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id)renderMessage(m);
+
+  })
+
+  .on("postgres_changes",{
+
+   event:"UPDATE",schema:"public",table:"messages",
+
+   filter:"sender_id=eq."+currentUser.id
+
+  },payload=>{
+
+   const m=payload.new;
+
+   if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id){
+
+    updateMessageStatus(m.id,m.read_at);
+
+   }
 
   })
 
@@ -1348,7 +1482,7 @@ async function sendMessage(){
 
    content:content
 
-  }).select("id,sender_id,receiver_id,content,created_at").single();
+  }).select("id,sender_id,receiver_id,content,created_at,read_at").single();
 
   if(error)throw error;
 
@@ -1385,6 +1519,10 @@ async function logout(){
  if(error){alert(error.message);return;}
 
  currentUser=null;currentChatUser=null;
+
+ knownMessageIds.clear();
+
+ messageElements.clear();
 
  el("searchResult").textContent="";
 
