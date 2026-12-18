@@ -134,7 +134,7 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 #account h3{color:#d4a0ff}
 
-#account .search-input,.modal-box input{background:#07040d;border:1px solid #63318d;color:#fff;border-radius:13px}
+#account .search-input,#account .secondary{background:#07040d;border:1px solid #63318d;color:#fff;border-radius:13px}
 
 #account .secondary{background:#130b20;border:1px solid #62358a;color:#e4ccff}
 
@@ -192,21 +192,31 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 .chat-top-sub{font-size:12px;color:#a98bcf;margin-top:3px}
 
-.message-list{height:min(55vh,520px);min-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 3px}
+.message-list{height:min(55vh,520px);min-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 3px;scroll-behavior:smooth}
 
 .message-row{display:flex;width:100%}
 
 .message-row.mine{justify-content:flex-end}
 
-.message-bubble{max-width:82%;padding:11px 14px;border:1px solid #63318d;border-radius:17px 17px 17px 5px;background:#160d24;color:#f4eaff;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.45}
+.message-bubble{max-width:82%;padding:11px 14px;border:1px solid #63318d;border-radius:17px 17px 17px 5px;background:#160d24;color:#f4eaff;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.45;box-shadow:0 3px 12px #0003}
 
 .message-row.mine .message-bubble{background:linear-gradient(135deg,#57228a,#35115d);border-color:#9853cf;border-radius:17px 17px 5px 17px}
 
-.message-time{font-size:10px;color:#c4a4df;text-align:right;margin-top:5px}
+.message-time{font-size:10px;color:#c4a4df;text-align:right;margin-top:5px;opacity:.85}
+
+.message-date-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0 7px;color:#bd96df;font-size:11px;font-weight:650;letter-spacing:.5px}
+
+.message-date-divider:before,.message-date-divider:after{content:"";height:1px;flex:1;max-width:110px;background:linear-gradient(90deg,transparent,#75419a)}
+
+.message-date-divider:after{background:linear-gradient(90deg,#75419a,transparent)}
+
+.message-date-divider span{padding:7px 13px;border:1px solid #63318d;border-radius:20px;background:#160b24;box-shadow:0 0 13px #8c35bd22}
 
 .message-composer{display:flex;gap:9px;align-items:flex-end;padding:12px;background:#10091b;border:1px solid #5b2a83;border-radius:18px;box-shadow:0 0 18px #792bb522}
 
 .message-composer textarea{flex:1;min-width:0;resize:none;max-height:120px;min-height:44px;padding:12px;background:#08050f;border:1px solid #58317f;border-radius:12px;color:#fff;font:inherit;outline:none}
+
+.message-composer textarea:focus{border-color:#a65be0;box-shadow:0 0 12px #9c39ff33}
 
 .message-composer button{padding:12px 15px;min-height:44px}
 
@@ -247,6 +257,10 @@ body.app-mode>header,body.app-mode>footer{display:none}
 .crystal-grid{gap:10px}
 
 .gem-card{padding:13px 8px}
+
+.message-bubble{max-width:88%}
+
+.message-date-divider{margin:10px 0 5px}
 
 }
 
@@ -487,6 +501,8 @@ let currentChatUser=null;
 let messageChannel=null;
 
 let knownMessageIds=new Set();
+
+let lastRenderedDateKey=null;
 
 function el(id){return document.getElementById(id)}
 
@@ -1018,6 +1034,8 @@ async function openConversation(userId,username){
 
  knownMessageIds=new Set();
 
+ lastRenderedDateKey=null;
+
  el("chatList").style.display="none";
 
  el("friendsEmpty").style.display="none";
@@ -1044,6 +1062,8 @@ function closeConversation(){
 
  knownMessageIds.clear();
 
+ lastRenderedDateKey=null;
+
  el("conversationView").classList.remove("open");
 
  el("chatList").style.display="flex";
@@ -1064,6 +1084,62 @@ function stopMessageRealtime(){
 
 }
 
+/* ДАТЫ СООБЩЕНИЙ */
+
+function getDateKey(date){
+
+ const year=date.getFullYear();
+
+ const month=String(date.getMonth()+1).padStart(2,"0");
+
+ const day=String(date.getDate()).padStart(2,"0");
+
+ return `${year}-${month}-${day}`;
+
+}
+
+function getDateLabel(date){
+
+ const now=new Date();
+
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+
+ const messageDay=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+
+ const diff=Math.round((today-messageDay)/86400000);
+
+ if(diff===0)return "СЕГОДНЯ";
+
+ if(diff===1)return "ВЧЕРА";
+
+ return date.toLocaleDateString("ru-RU",{
+
+  day:"numeric",
+
+  month:"long",
+
+  year:date.getFullYear()===now.getFullYear()?undefined:"numeric"
+
+ }).toUpperCase();
+
+}
+
+function addDateDivider(date){
+
+ const divider=document.createElement("div");
+
+ divider.className="message-date-divider";
+
+ const label=document.createElement("span");
+
+ label.textContent=getDateLabel(date);
+
+ divider.appendChild(label);
+
+ el("messageList").appendChild(divider);
+
+}
+
 /* ИСТОРИЯ СООБЩЕНИЙ */
 
 async function loadMessages(){
@@ -1073,6 +1149,8 @@ async function loadMessages(){
  const list=el("messageList");
 
  list.innerHTML='<div class="chat-hint">Загружаем сообщения...</div>';
+
+ lastRenderedDateKey=null;
 
  try{
 
@@ -1097,6 +1175,8 @@ async function loadMessages(){
   list.replaceChildren();
 
   knownMessageIds.clear();
+
+  lastRenderedDateKey=null;
 
   if(messages.length===0){
 
@@ -1140,21 +1220,49 @@ function renderMessage(message){
 
  if(hint&&hint.textContent.includes("начало вашей"))hint.remove();
 
+ const messageDate=new Date(message.created_at);
+
+ if(Number.isNaN(messageDate.getTime()))return;
+
+ const dateKey=getDateKey(messageDate);
+
+ if(dateKey!==lastRenderedDateKey){
+
+  addDateDivider(messageDate);
+
+  lastRenderedDateKey=dateKey;
+
+ }
+
  const row=document.createElement("div");
 
  row.className="message-row"+(message.sender_id===currentUser.id?" mine":"");
 
- const bubble=document.createElement("div");bubble.className="message-bubble";
+ const bubble=document.createElement("div");
+
+ bubble.className="message-bubble";
 
  const content=document.createElement("div");
 
  content.textContent=message.content;
 
- const time=document.createElement("div");time.className="message-time";
+ const time=document.createElement("div");
 
- time.textContent=new Date(message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+ time.className="message-time";
 
- bubble.append(content,time);row.appendChild(bubble);list.appendChild(row);
+ time.textContent=messageDate.toLocaleTimeString("ru-RU",{
+
+  hour:"2-digit",
+
+  minute:"2-digit"
+
+ });
+
+ bubble.append(content,time);
+
+ row.appendChild(bubble);
+
+ list.appendChild(row);
 
  scrollMessagesToBottom();
 
