@@ -1,1563 +1,576 @@
-
-
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08070c">
 <title>Yami Messenger</title>
-
 <style>
-
-*{box-sizing:border-box}
-
-:root{--violet:#a64dff;--violet2:#d18aff;--panel:#0b0615;--line:#5c238f;--muted:#a98bcf}
-
-body{margin:0;min-height:100vh;background:#08070c;color:#f5efff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-
-button{padding:13px 20px;border-radius:14px;font-size:15px;font-weight:650;cursor:pointer}
-
-button:disabled{opacity:.5;cursor:wait}
-
-.primary{background:linear-gradient(135deg,#a66aff,#7137b8);color:white;border:0;box-shadow:0 0 20px #8c4bdd44}
-
-.secondary{background:#17121f;color:#eee0ff;border:1px solid #49345f}
-
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 7%;border-bottom:1px solid #292032}
-
-.logo{font-size:25px;font-weight:800;letter-spacing:3px}
-
-.logo span{color:#ae7aff}
-
-.hero{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 20px}
-
-.crystal{font-size:76px;filter:drop-shadow(0 0 25px #9b55ff)}
-
-h1{font-size:clamp(42px,9vw,76px);margin:18px 0}
-
-h1 span{color:#b889ff}
-
-.subtitle{color:#a99bb8;max-width:480px;font-size:17px;line-height:1.7}
-
-.buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:30px}
-
-.glass{margin-top:25px;padding:22px;width:min(440px,90vw);background:#ffffff08;border:1px solid #ffffff20;border-radius:22px;backdrop-filter:blur(16px)}
-
-.feature{color:#c6b6d8;line-height:2}
-
-footer{text-align:center;padding:25px;color:#776b85;font-size:13px}
-
-.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px;z-index:10}
-
-.modal-box{background:#17111f;border:1px solid #67418a;border-radius:20px;padding:25px;width:min(360px,100%)}
-
-.modal-box input{width:100%;padding:14px;margin:9px 0;background:#09070e;border:1px solid #49345f;border-radius:10px;color:white;font-size:16px}
-
-.close{float:right;background:none;color:white;border:0;padding:5px}
-
-#status,#searchResult,#requestStatus{color:#c9a8ff;line-height:1.5;overflow-wrap:anywhere}
-
-#account{display:none}
-
-.search-input{width:100%;padding:14px;background:#09070e;border:1px solid #49345f;border-radius:10px;color:white;font-size:16px;margin:10px 0}
-
-#searchResult{padding:10px;min-height:35px}
-
-.request-card{background:#100c17;border:1px solid #49345f;border-radius:14px;padding:15px;margin:12px 0;text-align:left}
-
-.request-name{color:#e4d1ff;font-weight:700;margin-bottom:12px;overflow-wrap:anywhere}
-
-.request-actions{display:flex;gap:8px}
-
-.request-actions button{flex:1;padding:11px 8px;font-size:14px}
-
-.request-empty{color:#a99bb8;padding:15px 5px}
-
-#messengerApp{display:none;min-height:100vh;max-width:900px;margin:auto;padding:16px 18px 125px;position:relative}
-
-body.app-mode{background:#05030b;color:#f8f0ff;overflow-x:hidden;position:relative}
-
-body.app-mode:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#26094b55 0%,transparent 55%),radial-gradient(ellipse at 0% 0%,#37106b55 0%,transparent 34%),radial-gradient(ellipse at 100% 100%,#27064b66 0%,transparent 32%)}
-
-body.app-mode>header,body.app-mode>footer{display:none}
-
-.yami-header{min-height:92px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 18px;border-bottom:1px solid #7836ae;box-shadow:0 1px 12px #9b42ff33}
-
-.yami-brand{display:flex;align-items:center;gap:11px;color:#d28aff;font-size:clamp(23px,5vw,36px);font-weight:900;letter-spacing:2px;text-shadow:0 0 18px #9d43ff88;white-space:nowrap}
-
-.yami-brand-crystal{width:48px;height:55px;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 12px #ad4dff)}
-
-.yami-brand-crystal svg{width:46px;height:52px}
-
-.brand-pill{font-size:14px;letter-spacing:0;font-weight:600;border:1px solid #632a9b;border-radius:30px;padding:8px 13px;color:#d6a5ff;text-shadow:none}
-
-.yami-actions{display:flex;gap:10px}
-
-.yami-icon{width:50px;height:50px;padding:0;border-radius:50%;background:#090511;border:1px solid #512080;color:#d6a0ff;font-size:28px;box-shadow:inset 0 0 16px #6f20a522,0 0 14px #7f28bd22}
-
-.yami-section{display:none;padding:22px 0 10px;animation:fadeIn .25s ease}
-
-.yami-section.active{display:block}
-
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-
-.yami-title{display:flex;align-items:center;gap:16px;font-size:clamp(27px,6vw,40px);margin:2px 0 26px;color:#f7efff;font-weight:750}
-
-.title-icon{width:74px;height:68px;border-radius:28px;background:linear-gradient(145deg,#210b3c,#10071d);border:1px solid #512080;display:grid;place-items:center;color:#c77bff;box-shadow:0 0 20px #8d32dc33;font-size:35px}
-
-.yami-empty{min-height:320px;display:flex;align-items:center;justify-content:center;gap:24px;text-align:left;margin:28px 0 0;padding:24px 28px;background:linear-gradient(120deg,#0d0619ee,#08040fee);border:1px solid #48206e;border-radius:34px;box-shadow:0 0 26px #8b30d522,inset 0 0 28px #5e1b9222;position:relative;overflow:hidden}
-
-.yami-empty-art{width:min(43%,330px);min-width:145px;filter:drop-shadow(0 0 22px #9c39ff88)}
-
-.yami-empty h2{font-size:clamp(27px,5vw,42px);margin:0 0 12px;color:#fff}
-
-.yami-empty p{font-size:clamp(16px,3vw,24px);color:#aa83d6;line-height:1.55;margin:0}
-
-.yami-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(900px,100%);z-index:8;display:flex;justify-content:space-around;gap:2px;background:#090511f5;border:1px solid #67289b;border-bottom:0;border-radius:28px 28px 0 0;padding:12px 7px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(18px);box-shadow:0 -8px 35px #8a2dd933}
-
-.yami-nav button{flex:1;min-width:0;background:none;border:0;border-radius:14px;color:#a987d1;font-size:clamp(11px,2.7vw,17px);font-weight:500;padding:7px 2px 8px}
-
-.yami-nav button span{display:block;font-size:25px;margin-bottom:6px}
-
-.yami-nav button.active{color:#d39aff;text-shadow:0 0 14px #b84dff}
-
-.yami-nav button.active:after{content:"";display:block;margin:7px auto 0;width:65%;height:4px;border-radius:8px;background:#d68aff;box-shadow:0 0 15px 3px #a53dff}
-
-#friendsPanel #account{display:block;width:100%;margin-top:10px;background:linear-gradient(145deg,#10091b,#09050f);border:1px solid #51257a;border-radius:22px;padding:20px;box-shadow:0 0 22px #6d27a522}
-
-#account h3{color:#d4a0ff}
-
-#account .search-input,#account .secondary{background:#07040d;border:1px solid #63318d;color:#fff;border-radius:13px}
-
-#account .secondary{background:#130b20;border:1px solid #62358a;color:#e4ccff}
-
-#account .request-card{background:#0b0613;border-color:#57247e}
-
-#crystalsSection .collection-intro{color:#b99bd7;margin:-12px 0 22px;line-height:1.6}
-
-.crystal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-
-.gem-card{background:linear-gradient(145deg,#160b25,#08040e);border:1px solid #57257e;border-radius:22px;padding:17px 12px;text-align:center;box-shadow:0 0 18px #802bc522}
-
-.gem-card h3{margin:8px 0 4px;color:#e8d2ff}
-
-.gem-card p{margin:0;color:#9e80bd;font-size:13px}
-
-.gem-card.base{border-color:#b15bff;box-shadow:0 0 22px #a33eff44}
-
-.profile-card{background:linear-gradient(145deg,#160b25,#08040e);border:1px solid #57257e;border-radius:24px;padding:25px;text-align:center;box-shadow:0 0 22px #802bc522}
-
-.profile-gem{font-size:58px;filter:drop-shadow(0 0 18px #a43eff)}
-
-.profile-card h2{color:#e9d4ff;overflow-wrap:anywhere}
-
-.profile-card p{color:#a98bcf;overflow-wrap:anywhere}
-
-.profile-card .secondary{background:#170d24;color:#e8d4ff;border:1px solid #62358a}
-
-.profile-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #b66cff;box-shadow:0 0 25px #9c39ff66}
-
-.avatar-fallback{width:49px;height:49px;flex:0 0 49px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b66cff,#4b1684);font-size:22px;box-shadow:0 0 17px #9c39ff55}
-
-.chat-list{display:flex;flex-direction:column;gap:12px}
-
-.chat-person{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:15px;background:linear-gradient(120deg,#160b25,#090510);border:1px solid #51257a;border-radius:18px;color:#f5efff}
-
-.chat-avatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#b66cff,#4b1684);font-size:22px;box-shadow:0 0 17px #9c39ff55}
-
-.chat-person-info{min-width:0;flex:1}
-
-.chat-person-name{font-weight:750;color:#e8d2ff;overflow-wrap:anywhere}
-
-.chat-person-sub{font-size:13px;color:#a98bcf;margin-top:5px}
-
-.chat-open-arrow{color:#c68aff;font-size:24px}
-
-.chat-view{display:none}
-
-.chat-view.open{display:block}
-
-.chat-top{display:flex;align-items:center;gap:12px;padding:12px 0 17px;border-bottom:1px solid #55217b;margin-bottom:14px}
-
-.chat-back{background:#170d24;border:1px solid #62358a;color:#d8b2ff;padding:10px 14px}
-
-.chat-top-name{font-weight:750;font-size:18px;color:#e9d5ff;overflow-wrap:anywhere}
-
-.chat-top-sub{font-size:12px;color:#a98bcf;margin-top:3px}
-
-.message-list{height:min(55vh,520px);min-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 3px;scroll-behavior:smooth}
-
-.message-row{display:flex;width:100%}
-
-.message-row.mine{justify-content:flex-end}
-
-.message-bubble{max-width:82%;padding:11px 14px;border:1px solid #63318d;border-radius:17px 17px 17px 5px;background:#160d24;color:#f4eaff;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.45;box-shadow:0 3px 12px #0003}
-
-.message-row.mine .message-bubble{background:linear-gradient(135deg,#57228a,#35115d);border-color:#9853cf;border-radius:17px 17px 5px 17px}
-
-.message-meta{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}
-
-.message-time{font-size:10px;color:#c4a4df;text-align:right;opacity:.85}
-
-.message-status{font-size:10px;color:#c4a4df;text-align:right}
-
-.message-status.read{color:#e0a0ff;text-shadow:0 0 8px #c46aff88}
-
-.message-date-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0 7px;color:#bd96df;font-size:11px;font-weight:650;letter-spacing:.5px}
-
-.message-date-divider:before,.message-date-divider:after{content:"";height:1px;flex:1;max-width:110px;background:linear-gradient(90deg,transparent,#75419a)}
-
-.message-date-divider:after{background:linear-gradient(90deg,#75419a,transparent)}
-
-.message-date-divider span{padding:7px 13px;border:1px solid #63318d;border-radius:20px;background:#160b24;box-shadow:0 0 13px #8c35bd22}
-
-.message-composer{display:flex;gap:9px;align-items:flex-end;padding:12px;background:#10091b;border:1px solid #5b2a83;border-radius:18px;box-shadow:0 0 18px #792bb522}
-
-.message-composer textarea{flex:1;min-width:0;resize:none;max-height:120px;min-height:44px;padding:12px;background:#08050f;border:1px solid #58317f;border-radius:12px;color:#fff;font:inherit;outline:none}
-
-.message-composer textarea:focus{border-color:#a65be0;box-shadow:0 0 12px #9c39ff33}
-
-.message-composer button{padding:12px 15px;min-height:44px}
-
-.chat-hint{text-align:center;color:#a98bcf;font-size:13px;padding:22px 8px}
-
-#friendsEmpty{display:none}
-
-.profile-edit{margin-top:22px;text-align:left;border-top:1px solid #58317f;padding-top:20px}
-
-.profile-edit label{display:block;color:#d8b5ff;margin:14px 0 7px;font-size:14px}
-
-.profile-edit input[type=text]{width:100%;padding:13px;background:#09070e;border:1px solid #49345f;border-radius:10px;color:white;font-size:16px}
-
-.profile-edit input[type=file]{display:none}
-
-.profile-edit button{width:100%;margin-top:10px}
-
-.profile-preview{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid #b66cff;display:block;margin:10px auto 15px}
-
-.profile-id{font-size:13px;color:#a98bcf}
-
-#profileStatus{color:#c9a8ff;line-height:1.5;overflow-wrap:anywhere;text-align:center;min-height:22px}
-
-@media(max-width:520px){
-
-#messengerApp{padding:10px 13px 120px}
-
-.yami-header{min-height:78px;padding:8px 0 14px}
-
-.yami-brand{gap:7px;letter-spacing:1px}
-
-.yami-brand-crystal{width:38px;height:45px}
-
-.yami-brand-crystal svg{width:38px;height:44px}
-
-.brand-pill{font-size:11px;padding:7px 9px}
-
-.yami-icon{width:43px;height:43px;font-size:24px}
-
-.yami-empty{min-height:270px;padding:20px 15px;gap:10px;border-radius:27px}
-
-.yami-empty-art{width:42%;min-width:110px}
-
-.yami-empty h2{font-size:25px}
-
-.yami-empty p{font-size:15px}
-
-.title-icon{width:60px;height:58px;border-radius:22px}
-
-.yami-title{gap:12px}
-
-.yami-nav{border-radius:24px 24px 0 0}
-
-.crystal-grid{gap:10px}
-
-.gem-card{padding:13px 8px}
-
-.message-bubble{max-width:88%}
-
-.message-date-divider{margin:10px 0 5px}
-
+:root{
+ --bg:#08070c;--panel:#120d1b;--panel2:#1a1225;--line:#50306d;
+ --accent:#a64dff;--accent2:#d18aff;--text:#f5efff;--muted:#a99bb8;
+ --bubble:#241533;--mine:#7137b8;--shadow:0 12px 40px #0007;
 }
-
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1a0d2a 0%,var(--bg) 58%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid #ffffff12}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;color:var(--text)}.logo span{color:var(--accent2)}
+.hero{min-height:calc(100vh - 110px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 20px}
+.crystal{font-size:78px;filter:drop-shadow(0 0 25px var(--accent))}
+h1{font-size:clamp(38px,8vw,68px);margin:16px 0}
+h1 span{color:var(--accent2)}
+.subtitle{color:var(--muted);max-width:500px;font-size:16px;line-height:1.7}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:25px}
+.primary,.secondary,.danger{border:1px solid transparent;border-radius:13px;padding:13px 18px;font-weight:700;color:white}
+.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)}
+.secondary{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.danger{background:#35131d;border-color:#743044;color:#ffb8c5}
+.glass{margin-top:24px;padding:22px;width:min(440px,92vw);background:#ffffff08;border:1px solid #ffffff20;border-radius:22px;backdrop-filter:blur(16px)}
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-box{background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(390px,100%);box-shadow:var(--shadow)}
+.modal-box input,.field{width:100%;padding:14px;margin:8px 0;background:#09070e;border:1px solid var(--line);border-radius:11px;color:white;font-size:16px}
+.close{float:right;background:none;color:white;border:0;font-size:22px}
+#status,.status{color:var(--accent2);line-height:1.5;overflow-wrap:anywhere;min-height:20px}
+#messengerApp{display:none;max-width:1100px;margin:auto;padding:0 18px 105px}
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;color:var(--accent2);font-size:23px;font-weight:900;letter-spacing:2px}
+.brand-gem{font-size:30px;filter:drop-shadow(0 0 10px var(--accent))}
+.header-user{color:var(--muted);font-size:13px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.section{display:none;padding:20px 0}.section.active{display:block}
+.section-title{font-size:27px;margin:8px 0 18px}
+.panel{background:linear-gradient(145deg,#1b1028dd,#0d0913ee);border:1px solid var(--line);border-radius:19px;padding:17px;margin:12px 0}
+.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+.search-row{display:flex;gap:8px}.search-row input{flex:1;min-width:0}
+input,textarea{background:#09070e;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:13px}
+.list{display:flex;flex-direction:column;gap:9px}
+.person,.chat-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px;background:#ffffff08;border:1px solid #ffffff12;border-radius:14px;color:var(--text);text-align:left}
+.person:hover,.chat-item:hover{border-color:var(--accent)}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--accent),#392052);font-size:19px;font-weight:800;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.person-info{min-width:0;flex:1}.person-name{font-weight:750;overflow:hidden;text-overflow:ellipsis}
+.person-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.empty{text-align:center;padding:32px 16px;color:var(--muted);border:1px dashed #69428b;border-radius:18px;margin-top:12px}
+.empty .gem{font-size:56px;filter:drop-shadow(0 0 14px var(--accent))}
+.request-card{padding:13px;border:1px solid #ffffff18;background:#ffffff08;border-radius:14px}
+.request-actions{display:flex;gap:8px;margin-top:10px}.request-actions button{flex:1;padding:10px 6px}
+#chatView{display:none}
+.chat-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.chat-top button{padding:9px 12px}
+.chat-title{font-weight:800;flex:1}
+.messages{height:min(55vh,560px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:14px;background:#08060dcc;border:1px solid #ffffff12;border-radius:16px}
+.message{max-width:82%;align-self:flex-start;background:var(--bubble);border:1px solid #ffffff12;border-radius:15px 15px 15px 4px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.message.mine{align-self:flex-end;background:var(--mine);border-color:#c18aff55;border-radius:15px 15px 4px 15px}
+.message-time{display:block;font-size:10px;color:#d4c3e6aa;margin-top:5px;text-align:right}
+.message-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.message-tools button,.reaction-chip{border:1px solid #ffffff25;background:#08070c55;color:var(--text);border-radius:9px;padding:5px 8px;font-size:12px}
+.message-tools button:hover,.reaction-chip.active{border-color:var(--accent2);background:#ffffff18}
+.reply-preview{border-left:3px solid var(--accent2);background:#0003;padding:7px 9px;margin-bottom:8px;border-radius:5px 9px 9px 5px;font-size:12px;color:#e5d4f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reactions-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.replying-bar{display:none;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:8px 11px;background:#ffffff0b;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}
+.replying-bar button{border:0;background:none;color:var(--accent2);font-size:18px}
+.composer{display:flex;gap:8px;margin-top:10px}.composer textarea{resize:none;flex:1;min-height:48px;max-height:120px}
+.composer button{min-width:54px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;background:#100b19f2;border:1px solid #58317f;border-radius:20px 20px 0 0;padding:8px 5px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
+.nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:7px 2px}
+.nav button span{display:block;font-size:22px;margin-bottom:3px}.nav button.active{color:var(--accent2);text-shadow:0 0 12px var(--accent)}
+.profile-row{display:flex;align-items:center;gap:15px;margin-bottom:15px}
+.profile-avatar{width:72px;height:72px;font-size:30px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theme-choice{border:1px solid var(--line);border-radius:15px;background:#ffffff08;color:var(--text);padding:14px;text-align:left}
+.theme-choice.selected{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset}
+.theme-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}
+body.app-mode>header,body.app-mode>footer{display:none}
+@media(min-width:700px){.nav{left:50%;transform:translateX(-50%);width:min(650px,90%);border-radius:20px;bottom:14px}#messengerApp{padding-top:8px}}
+@media(max-width:520px){#messengerApp{padding-left:12px;padding-right:12px}.section-title{font-size:24px}.panel{padding:14px}.search-row{flex-direction:column}.search-row button{width:100%}}
 </style>
-
 </head>
-
 <body>
-
 <header><div class="logo">YAMI<span>✦</span></div></header>
 
 <main class="hero" id="welcomeScreen">
-
-<div class="crystal">💎</div>
-
-<h1>Welcome to <span>Yami</span></h1>
-
-<p class="subtitle">Твоё пространство для общения. Новые знакомства, сообщения и кристальная эстетика в одном месте.</p>
-
-<div class="buttons" id="authButtons">
-
-<button class="primary" onclick="openModal('register')">Создать аккаунт</button>
-
-<button class="secondary" onclick="openModal('login')">Войти</button>
-
-</div>
-
-<section class="glass" id="account">
-
-<h3>✦ Добро пожаловать в Yami!</h3>
-
-<p id="profileName"></p>
-
-<div style="margin-top:25px">
-
-<h3>🔎 Найти пользователя</h3>
-
-<input id="searchUsername" class="search-input" placeholder="Введи @username">
-
-<button class="primary" onclick="searchUser()" style="margin-top:10px;width:100%" id="searchButton">Найти</button>
-
-<p id="searchResult"></p>
-
-<button class="primary" id="writeFriendButton" onclick="openFoundChat()" style="display:none;width:100%;margin-bottom:10px">💬 Написать</button>
-
-<button class="primary" id="addFriendButton" onclick="sendFriendRequest()" style="display:none;width:100%;margin-bottom:15px">💜 Добавить в друзья</button>
-
-</div>
-
-<div style="margin-top:25px;border-top:1px solid #49345f;padding-top:15px">
-
-<h3>💌 Входящие заявки</h3>
-
-<button class="secondary" onclick="loadIncomingRequests()" id="refreshRequestsButton" style="width:100%">↻ Обновить заявки</button>
-
-<div id="incomingRequests"><p class="request-empty">Загружаем заявки...</p></div>
-
-<p id="requestStatus"></p>
-
-</div>
-
-<button class="secondary" onclick="logout()">Выйти</button>
-
-</section>
-
-<section class="glass">
-
-<h3>✦ Yami Messenger</h3>
-
-<div class="feature">◈ Личные сообщения<br>◈ Yami Friends<br>◈ Yami Crystal Collection<br>◈ Твоя индивидуальная тема</div>
-
-</section>
-
+ <div class="crystal">💎</div>
+ <h1>Welcome to <span>Yami</span></h1>
+ <p class="subtitle">Твоё пространство для общения. Новые знакомства, сообщения и кристальная эстетика в одном месте.</p>
+ <div class="buttons" id="authButtons">
+  <button class="primary" onclick="openModal('register')">Создать аккаунт</button>
+  <button class="secondary" onclick="openModal('login')">Войти</button>
+ </div>
+ <section class="glass">
+  <h3>✦ Yami Messenger</h3>
+  <p class="muted">Личные сообщения · Друзья · Кристальные темы</p>
+ </section>
 </main>
 
 <main id="messengerApp">
-
-<div class="yami-header">
-
-<div class="yami-brand">
-
-<span class="yami-brand-crystal"><svg viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="brandGem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ff"/><stop offset=".35" stop-color="#d88cff"/><stop offset=".72" stop-color="#8425e8"/><stop offset="1" stop-color="#32006e"/></linearGradient></defs><path d="M50 3 92 42 50 117 8 42Z" fill="url(#brandGem)" stroke="#e9baff" stroke-width="2"/><path d="M50 3 50 117 8 42Z" fill="#d68aff" opacity=".55"/><path d="M50 3 92 42 50 54Z" fill="#f2d5ff" opacity=".75"/><path d="M8 42 50 54 50 117Z" fill="#7e20d5" opacity=".7"/><path d="M92 42 50 54 50 117Z" fill="#390080" opacity=".75"/></svg></span>
-
-YAMI <span>✦</span><span class="brand-pill">Messenger</span>
-
-</div>
-
-<div class="yami-actions">
-
-<button class="yami-icon" aria-label="Поиск пользователей" onclick="switchTab('friends');setTimeout(()=>el('searchUsername').focus(),80)">⌕</button>
-
-<button class="yami-icon" aria-label="Добавить друга" onclick="switchTab('friends');setTimeout(()=>el('searchUsername').focus(),80)">＋</button>
-
-</div>
-
-</div>
-
-<section id="chatsSection" class="yami-section active">
-
-<h1 class="yami-title"><span class="title-icon">▣</span>Чаты</h1>
-
-<div id="chatList" class="chat-list"></div>
-
-<div id="friendsEmpty" class="yami-empty">
-
-<div class="yami-empty-art" style="font-size:95px;text-align:center">💎</div>
-
-<div><h2>Пока пусто</h2><p>Добавь друзей, чтобы начать общаться в Yami 💜</p></div>
-
-</div>
-
-<div id="conversationView" class="chat-view">
-
-<div class="chat-top">
-
-<button class="chat-back" onclick="closeConversation()">←</button>
-
-<div style="display:flex;align-items:center;gap:10px;min-width:0">
-
-<img id="chatFriendAvatar" class="chat-avatar" alt="Аватар" style="display:none">
-
-<div>
-
-<div class="chat-top-name" id="chatFriendName">@user</div>
-
-<div class="chat-top-sub" id="chatFriendSub">Yami Messenger</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div id="messageList" class="message-list"><div class="chat-hint">Загружаем сообщения...</div></div>
-
-<div class="message-composer">
-
-<textarea id="messageInput" rows="1" maxlength="5000" placeholder="Напиши сообщение..."></textarea>
-
-<button class="primary" id="sendMessageButton" onclick="sendMessage()">➤</button>
-
-</div>
-
-</div>
-
-</section>
-
-<section id="friendsSection" class="yami-section">
-
-<h1 class="yami-title"><span class="title-icon">👥</span>Друзья</h1>
-
-<div id="friendsPanel"></div>
-
-</section>
-
-<section id="crystalsSection" class="yami-section">
-
-<h1 class="yami-title"><span class="title-icon">◇</span>Кристаллы</h1>
-
-<p class="collection-intro">YAMI CRYSTAL COLLECTION<br>Один мессенджер — множество характеров.</p>
-
-<div class="crystal-grid">
-
-<div class="gem-card base"><div style="font-size:75px">💎</div><h3>Аметист</h3><p>Базовый кристалл</p></div>
-
-<div class="gem-card"><div style="font-size:75px">♦️</div><h3>Рубин</h3><p>Скоро появится</p></div>
-
-<div class="gem-card"><div style="font-size:75px">🔷</div><h3>Сапфир</h3><p>Скоро появится</p></div>
-
-<div class="gem-card"><div style="font-size:75px">💚</div><h3>Изумруд</h3><p>Скоро появится</p></div>
-
-</div>
-
-</section>
-
-<section id="profileSection" class="yami-section">
-
-<h1 class="yami-title"><span class="title-icon">◉</span>Профиль</h1>
-
-<div class="profile-card">
-
-<img id="profileAvatarPreview" class="profile-avatar" src="" alt="Аватар" style="display:none">
-
-<div id="profileGemFallback" class="profile-gem">💎</div>
-
-<h2 id="appProfileName">Yami User</h2>
-
-<p class="profile-id" id="appProfileId">@username</p>
-
-<div class="profile-edit">
-
-<h3 style="color:#d8b5ff;text-align:center">✦ Настройки профиля</h3>
-
-<label for="displayNameInput">Твой никнейм</label>
-
-<input id="displayNameInput" type="text" maxlength="40" placeholder="Например, Алекс">
-
-<label>Аватар профиля</label>
-
-<img id="avatarEditPreview" class="profile-preview" src="" alt="Предпросмотр" style="display:none">
-
-<input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-
-<button class="secondary" onclick="el('avatarFileInput').click()">📷 Выбрать фотографию</button>
-
-<button class="secondary" onclick="removeAvatar()">Удалить аватар</button>
-
-<button class="primary" id="saveProfileButton" onclick="saveProfile()">Сохранить изменения</button>
-
-<p id="profileStatus"></p>
-
-</div>
-
-<button class="secondary" onclick="logout()" style="margin-top:20px">Выйти из аккаунта</button>
-
-</div>
-
-</section>
-
+ <div class="app-header">
+  <div class="brand"><span class="brand-gem">💎</span>YAMI ✦</div>
+  <div class="header-user" id="headerUsername"></div>
+ </div>
+
+ <section id="chatsSection" class="section active">
+  <h2 class="section-title">💬 Чаты</h2>
+  <div id="chatList" class="list"><div class="empty"><div class="gem">💎</div>Загружаем переписки…</div></div>
+  <div id="chatView">
+   <div class="chat-top">
+    <button class="secondary" onclick="closeChat()">←</button>
+    <div class="avatar" id="chatAvatar">Y</div>
+    <div class="chat-title" id="chatTitle">Диалог</div>
+   </div>
+   <div class="messages" id="messagesList"></div>
+   <div class="replying-bar" id="replyingBar"><span id="replyingText"></span><button onclick="cancelReply()" aria-label="Отменить ответ">✕</button></div>
+   <div class="composer">
+    <textarea id="messageInput" placeholder="Напиши сообщение…" rows="1" maxlength="4000"></textarea>
+    <button class="primary" id="sendButton" onclick="sendMessage()">➤</button>
+   </div>
+   <p class="small" id="chatStatus"></p>
+  </div>
+ </section>
+
+ <section id="friendsSection" class="section">
+  <h2 class="section-title">👥 Друзья</h2>
+  <div class="panel">
+   <h3>🔎 Найти пользователя</h3>
+   <div class="search-row"><input id="searchUsername" placeholder="@username" autocomplete="off"><button class="primary" id="searchButton" onclick="searchUser()">Найти</button></div>
+   <p id="searchResult" class="status"></p>
+   <button class="primary" id="addFriendButton" onclick="sendFriendRequest()" style="display:none;width:100%">💜 Добавить в друзья</button>
+  </div>
+  <div class="panel">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3>💌 Входящие заявки</h3><button class="secondary" onclick="loadIncomingRequests()">↻</button></div>
+   <div id="incomingRequests" class="list"><p class="muted">Загружаем…</p></div>
+   <p id="requestStatus" class="status"></p>
+  </div>
+  <div class="panel">
+   <h3>Мои друзья</h3>
+   <div id="friendsList" class="list"><p class="muted">Загружаем список…</p></div>
+  </div>
+ </section>
+
+ <section id="crystalsSection" class="section">
+  <h2 class="section-title">💎 Кристаллы</h2>
+  <div class="panel"><h3>Yami Crystal Collection</h3><p class="muted">Выбери цвет своего пространства. Тема сохраняется на этом устройстве.</p>
+   <div class="theme-grid">
+    <button class="theme-choice" data-theme="amethyst" onclick="applyTheme('amethyst')"><span class="theme-dot" style="background:#a64dff"></span>Аметист<br><small class="muted">Чёрный + фиолетовый</small></button>
+    <button class="theme-choice" data-theme="ruby" onclick="applyTheme('ruby')"><span class="theme-dot" style="background:#f04d78"></span>Рубин<br><small class="muted">Чёрный + красный</small></button>
+    <button class="theme-choice" data-theme="sapphire" onclick="applyTheme('sapphire')"><span class="theme-dot" style="background:#4b91ff"></span>Сапфир<br><small class="muted">Чёрный + синий</small></button>
+    <button class="theme-choice" data-theme="emerald" onclick="applyTheme('emerald')"><span class="theme-dot" style="background:#35c98b"></span>Изумруд<br><small class="muted">Чёрный + зелёный</small></button>
+   </div>
+  </div>
+ </section>
+
+ <section id="profileSection" class="section">
+  <h2 class="section-title">👤 Профиль</h2>
+  <div class="panel">
+   <div class="profile-row"><div class="avatar profile-avatar" id="profileAvatar">Y</div><div><h3 id="profileDisplayName" style="margin:0 0 5px">Yami User</h3><div class="muted" id="profileUsername">@user</div></div></div>
+   <label class="small" for="displayNameInput">Отображаемое имя</label>
+   <input id="displayNameInput" class="field" maxlength="40" placeholder="Как тебя показывать в Yami">
+   <button class="primary" style="width:100%" onclick="saveProfile()">Сохранить имя</button>
+   <p class="small">Аватар профиля</p>
+   <input id="avatarFile" type="file" accept="image/*" class="field">
+   <button class="secondary" style="width:100%" onclick="uploadAvatar()">Загрузить аватар</button>
+   <p id="profileStatus" class="status"></p>
+  </div>
+  <div class="panel"><h3>Аккаунт</h3><p class="muted" id="profileEmail"></p><button class="danger" onclick="logout()">Выйти из аккаунта</button></div>
+ </section>
 </main>
 
-<nav class="yami-nav" id="yamiNav" style="display:none">
-
-<button class="active" onclick="switchTab('chats')"><span>▣</span>Чаты</button>
-
-<button onclick="switchTab('friends')"><span>♧</span>Друзья</button>
-
-<button onclick="switchTab('crystals')"><span>◇</span>Кристаллы</button>
-
-<button onclick="switchTab('profile')"><span>◉</span>Профиль</button>
-
+<nav class="nav" id="yamiNav" style="display:none">
+ <button class="active" onclick="switchTab('chats')"><span>▣</span>Чаты</button>
+ <button onclick="switchTab('friends')"><span>♟</span>Друзья</button>
+ <button onclick="switchTab('crystals')"><span>◇</span>Кристаллы</button>
+ <button onclick="switchTab('profile')"><span>◉</span>Профиль</button>
 </nav>
 
-<footer>Yami Messenger © 2026 · Made with 💜</footer>
+<footer style="text-align:center;padding:24px;color:#776b85;font-size:12px">Yami Messenger © 2026 · Made with 💜</footer>
 
 <div class="modal" id="modal">
-
-<div class="modal-box">
-
-<button class="close" onclick="closeModal()">✕</button>
-
-<h2 id="modalTitle">Yami</h2>
-
-<p id="modalText"></p>
-
-<div id="usernameField"><input id="username" placeholder="Уникальный @username" autocomplete="username"></div>
-
-<input id="email" type="email" placeholder="Электронная почта" autocomplete="email">
-
-<input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
-
-<button class="primary" id="submitButton" style="width:100%" onclick="submitAuth()">Продолжить</button>
-
-<p id="status"></p>
-
-</div>
-
+ <div class="modal-box">
+  <button class="close" onclick="closeModal()">✕</button>
+  <h2 id="modalTitle">Yami</h2><p id="modalText" class="muted"></p>
+  <div id="usernameField"><input id="username" placeholder="Уникальный @username" autocomplete="username"></div>
+  <input id="email" type="email" placeholder="Электронная почта" autocomplete="email">
+  <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+  <button class="primary" id="submitButton" style="width:100%" onclick="submitAuth()">Продолжить</button>
+  <p id="status"></p>
+ </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-
+"use strict";
 const SUPABASE_URL="https://exssfzwkbslkjznricwq.supabase.co";
-
 const SUPABASE_KEY="sb_publishable_KNKB83sUk-d9W50qQO07Gg_PlZH6GGA";
-
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let authMode="login";
+let authMode="login",currentUser=null,currentProfile=null,foundUserId=null,foundUsername=null;
+let activeFriend=null,messageChannel=null,refreshingMessages=false,replyTarget=null;
+const $=id=>document.getElementById(id);
+const themeColors={
+ amethyst:{accent:"#a64dff",accent2:"#d18aff",line:"#50306d",mine:"#7137b8",bubble:"#241533"},
+ ruby:{accent:"#ed416c",accent2:"#ff9ab0",line:"#6d3042",mine:"#9d294b",bubble:"#351522"},
+ sapphire:{accent:"#438cff",accent2:"#91bdff",line:"#304e7b",mine:"#285ba5",bubble:"#14233b"},
+ emerald:{accent:"#28b982",accent2:"#8ae8c1",line:"#28654f",mine:"#187b59",bubble:"#123126"}
+};
 
-let foundUserId=null,foundUsername=null,foundDisplayName=null,foundAvatarUrl=null;
-
-let currentUser=null,currentProfile=null,currentChatUser=null;
-
-let messageChannel=null,knownMessageIds=new Set(),lastRenderedDateKey=null;
-
-let messageElements=new Map(),markingMessagesRead=false;
-
-let selectedAvatarFile=null,avatarRemoved=false;
-
-function el(id){return document.getElementById(id)}
-
-function displayName(profile){return profile?.display_name?.trim()||profile?.username||"Yami User"}
-
-function avatarElement(url,className="chat-avatar"){
-
- if(url){
-
-  const img=document.createElement("img");
-
-  img.className=className;img.src=url;img.alt="Аватар";
-
-  img.onerror=()=>{const fallback=document.createElement("span");fallback.className="avatar-fallback";fallback.textContent="💜";img.replaceWith(fallback)};
-
-  return img;
-
- }
-
- const fallback=document.createElement("span");fallback.className="avatar-fallback";fallback.textContent="💜";return fallback;
-
+function applyTheme(name){
+ const theme=themeColors[name]||themeColors.amethyst;
+ const root=document.documentElement;
+ root.style.setProperty("--accent",theme.accent);
+ root.style.setProperty("--accent2",theme.accent2);
+ root.style.setProperty("--line",theme.line);
+ root.style.setProperty("--mine",theme.mine);
+ root.style.setProperty("--bubble",theme.bubble);
+ try{localStorage.setItem("yami-theme",name)}catch(e){}
+ document.querySelectorAll(".theme-choice").forEach(button=>button.classList.toggle("selected",button.dataset.theme===name));
 }
-
-function updateOwnProfileUI(){
-
- if(!currentProfile)return;
-
- const name=displayName(currentProfile);
-
- el("appProfileName").textContent=name;
-
- el("appProfileId").textContent="@"+currentProfile.username;
-
- el("profileName").textContent=name+" · @"+currentProfile.username;
-
- el("displayNameInput").value=currentProfile.display_name||"";
-
- if(currentProfile.avatar_url){
-
-  el("profileAvatarPreview").src=currentProfile.avatar_url;
-
-  el("profileAvatarPreview").style.display="block";
-
-  el("profileGemFallback").style.display="none";
-
-  el("avatarEditPreview").src=currentProfile.avatar_url;
-
-  el("avatarEditPreview").style.display="block";
-
- }else{
-
-  el("profileAvatarPreview").style.display="none";
-
-  el("profileGemFallback").style.display="block";
-
-  el("avatarEditPreview").style.display="none";
-
- }
-
-}
-
-function showMessenger(){
-
- document.body.classList.add("app-mode");
-
- el("welcomeScreen").style.display="none";
-
- el("messengerApp").style.display="block";
-
- el("yamiNav").style.display="flex";
-
- updateOwnProfileUI();
-
- const account=el("account");
-
- el("friendsPanel").appendChild(account);
-
- account.style.display="block";
-
- switchTab("chats");
-
- loadIncomingRequests();
-
- loadFriends();
-
-}
-
-function showWelcome(){
-
- stopMessageRealtime();
-
- document.body.classList.remove("app-mode");
-
- el("messengerApp").style.display="none";
-
- el("yamiNav").style.display="none";
-
- el("welcomeScreen").style.display="flex";
-
- el("authButtons").style.display="flex";
-
- el("account").style.display="none";
-
-}
-
-function switchTab(tab){
-
- const tabs=["chats","friends","crystals","profile"];
-
- tabs.forEach(name=>el(name+"Section").classList.toggle("active",name===tab));
-
- document.querySelectorAll(".yami-nav button").forEach((button,index)=>button.classList.toggle("active",tabs[index]===tab));
-
- if(tab==="chats"&&!currentChatUser)loadFriends();
-
- if(tab==="profile")updateOwnProfileUI();
-
-}
-
-async function submitAuth(){
-
- const email=el("email").value.trim(),password=el("password").value;
-
- const username=el("username").value.trim().toLowerCase();
-
- const status=el("status"),button=el("submitButton");
-
- if(!email||!password){status.textContent="Заполни почту и пароль.";return}
-
- if(password.length<6){status.textContent="Пароль должен содержать минимум 6 символов.";return}
-
- if(authMode==="register"&&!/^[a-z0-9_]{3,20}$/.test(username)){
-
-  status.textContent="Username: 3–20 символов, английские буквы, цифры и _";return;
-
- }
-
- button.disabled=true;status.textContent="Подключаемся...";
-
- try{
-
-  let result;
-
-  if(authMode==="register")result=await client.auth.signUp({email,password,options:{data:{username}}});
-
-  else result=await client.auth.signInWithPassword({email,password});
-
-  if(result.error)throw result.error;
-
-  if(authMode==="register"&&!result.data.session){
-
-   status.textContent="Аккаунт создан! Проверь почту и подтверди адрес. Затем войди.";return;
-
-  }
-
-  closeModal();await showAccount();
-
- }catch(error){status.textContent="Ошибка: "+error.message}
-
- finally{button.disabled=false}
-
-}
-
-async function showAccount(){
-
- try{
-
-  const {data,error}=await client.auth.getUser();
-
-  if(error)throw error;
-
-  const user=data.user;
-
-  if(!user){showWelcome();return}
-
-  currentUser=user;
-
-  const {data:profile,error:profileError}=await client.from("profiles")
-
-   .select("id,username,display_name,avatar_url").eq("id",user.id).maybeSingle();
-
-  if(profileError)throw profileError;
-
-  if(!profile)throw new Error("Профиль не найден в таблице profiles.");
-
-  currentProfile=profile;
-
-  showMessenger();
-
- }catch(error){
-
-  console.error("Profile error:",error);
-
-  el("status").textContent="Не удалось загрузить профиль: "+error.message;
-
- }
-
-}
-
-/* РЕДАКТИРОВАНИЕ ПРОФИЛЯ */
-
-el("avatarFileInput").addEventListener("change",event=>{
-
- const file=event.target.files?.[0];
-
- if(!file)return;
-
- if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
-
-  el("profileStatus").textContent="Выбери JPG, PNG, WEBP или GIF.";event.target.value="";return;
-
- }
-
- if(file.size>5*1024*1024){
-
-  el("profileStatus").textContent="Размер фотографии не должен превышать 5 МБ.";event.target.value="";return;
-
- }
-
- selectedAvatarFile=file;avatarRemoved=false;
-
- const preview=el("avatarEditPreview");
-
- preview.src=URL.createObjectURL(file);preview.style.display="block";
-
- el("profileStatus").textContent="Фото выбрано. Нажми «Сохранить изменения».";
-
-});
-
-async function saveProfile(){
-
- if(!currentUser||!currentProfile)return;
-
- const button=el("saveProfileButton"),status=el("profileStatus");
-
- const name=el("displayNameInput").value.trim();
-
- if(name.length>40){status.textContent="Никнейм должен быть не длиннее 40 символов.";return}
-
- button.disabled=true;status.textContent="Сохраняем профиль...";
-
- try{
-
-  let avatarUrl=currentProfile.avatar_url||null;
-
-  if(selectedAvatarFile){
-
-   const extension=selectedAvatarFile.name.split(".").pop().toLowerCase();
-
-   const path=currentUser.id+"/"+Date.now()+"."+extension;
-
-   const {error:uploadError}=await client.storage.from("yami-avatars")
-
-    .upload(path,selectedAvatarFile,{upsert:true,contentType:selectedAvatarFile.type});
-
-   if(uploadError)throw uploadError;
-
-   const {data}=client.storage.from("yami-avatars").getPublicUrl(path);
-
-   avatarUrl=data.publicUrl;
-
-  }else if(avatarRemoved){
-
-   avatarUrl=null;
-
-  }
-
-  const {data,error}=await client.from("profiles")
-
-   .update({display_name:name||null,avatar_url:avatarUrl})
-
-   .eq("id",currentUser.id)
-
-   .select("id,username,display_name,avatar_url").single();
-
-  if(error)throw error;
-
-  currentProfile=data;
-
-  selectedAvatarFile=null;avatarRemoved=false;el("avatarFileInput").value="";
-
-  updateOwnProfileUI();
-
-  status.textContent="💜 Профиль успешно обновлён!";
-
-  await loadFriends();
-
- }catch(error){
-
-  console.error(error);status.textContent="Ошибка сохранения: "+error.message;
-
- }finally{button.disabled=false}
-
-}
-
-function removeAvatar(){
-
- selectedAvatarFile=null;avatarRemoved=true;el("avatarFileInput").value="";
-
- el("avatarEditPreview").src="";el("avatarEditPreview").style.display="none";
-
- el("profileStatus").textContent="Аватар будет удалён после сохранения.";
-
-}
-
-/* ПОИСК ПОЛЬЗОВАТЕЛЕЙ */
-
-async function searchUser(){
-
- const input=el("searchUsername"),result=el("searchResult"),button=el("searchButton");
-
- const addButton=el("addFriendButton"),writeButton=el("writeFriendButton");
-
- const username=input.value.trim().replace(/^@/,"").toLowerCase();
-
- foundUserId=null;foundUsername=null;foundDisplayName=null;foundAvatarUrl=null;
-
- addButton.style.display="none";writeButton.style.display="none";
-
- if(!username){result.textContent="Введи username.";return}
-
- if(!/^[a-z0-9_]{3,20}$/.test(username)){result.textContent="Неверный формат username.";return}
-
- button.disabled=true;result.textContent="🔎 Ищем пользователя...";
-
- try{
-
-  const {data,error}=await client.from("profiles").select("id,username,display_name,avatar_url").eq("username",username).maybeSingle();
-
-  if(error)throw error;
-
-  if(!data){result.textContent="Пользователь не найден.";return}
-
-  const {data:userData,error:userError}=await client.auth.getUser();
-
-  if(userError)throw userError;
-
-  if(!userData.user)throw new Error("Сначала войди в аккаунт.");
-
-  if(data.id===userData.user.id){result.textContent="💜 Это твой собственный профиль!";return}
-
-  foundUserId=data.id;foundUsername=data.username;
-
-  foundDisplayName=data.display_name;foundAvatarUrl=data.avatar_url;
-
-  const {data:friendship,error:friendError}=await getFriendship(userData.user.id,data.id);
-
-  if(friendError)throw friendError;
-
-  if(friendship){
-
-   result.textContent="💜 "+displayName(data)+" · @"+data.username+" — вы уже друзья.";
-
-   writeButton.style.display="block";
-
-  }else{
-
-   result.textContent="💜 Найден пользователь: "+displayName(data)+" · @"+data.username;
-
-   addButton.style.display="block";
-
-  }
-
- }catch(error){result.textContent="Ошибка поиска: "+error.message}
-
- finally{button.disabled=false}
-
-}
-
-async function getFriendship(myId,otherId){
-
- const first=await client.from("friend_requests").select("id,status")
-
-  .eq("sender_id",myId).eq("receiver_id",otherId).eq("status","accepted").maybeSingle();
-
- if(first.error)throw first.error;
-
- if(first.data)return {data:first.data,error:null};
-
- const second=await client.from("friend_requests").select("id,status")
-
-  .eq("sender_id",otherId).eq("receiver_id",myId).eq("status","accepted").maybeSingle();
-
- if(second.error)throw second.error;
-
- return {data:second.data,error:null};
-
-}
-
-async function openFoundChat(){
-
- if(!foundUserId||!foundUsername)return;
-
- await openConversation(foundUserId,foundUsername,foundDisplayName,foundAvatarUrl);
-
- switchTab("chats");
-
-}
-
-async function sendFriendRequest(){
-
- const button=el("addFriendButton"),result=el("searchResult");
-
- if(!foundUserId){result.textContent="Сначала найди пользователя.";return}
-
- button.disabled=true;result.textContent="💜 Отправляем заявку...";
-
- try{
-
-  const {data:userData,error:userError}=await client.auth.getUser();
-
-  if(userError)throw userError;
-
-  const current=userData.user;
-
-  if(!current)throw new Error("Сначала войди в аккаунт.");
-
-  if(current.id===foundUserId)throw new Error("Нельзя добавить самого себя.");
-
-  const {data:outgoing,error:outgoingError}=await client.from("friend_requests").select("id,status").eq("sender_id",current.id).eq("receiver_id",foundUserId).maybeSingle();
-
-  if(outgoingError)throw outgoingError;
-
-  if(outgoing){
-
-   if(outgoing.status==="pending")result.textContent="💜 Заявка этому пользователю уже отправлена.";
-
-   else if(outgoing.status==="accepted"){result.textContent="💜 Вы уже друзья!";el("writeFriendButton").style.display="block"}
-
-   else result.textContent="Эта заявка уже была отклонена.";
-
-   return;
-
-  }
-
-  const {data:incoming,error:incomingError}=await client.from("friend_requests").select("id,status").eq("sender_id",foundUserId).eq("receiver_id",current.id).maybeSingle();
-
-  if(incomingError)throw incomingError;
-
-  if(incoming&&incoming.status==="pending"){result.textContent="💜 Этот пользователь уже отправил тебе заявку. Посмотри входящие заявки!";return}
-
-  const {error:insertError}=await client.from("friend_requests").insert({sender_id:current.id,receiver_id:foundUserId,status:"pending"});
-
-  if(insertError)throw insertError;
-
-  result.textContent="💜 Заявка отправлена пользователю @"+foundUsername+"!";
-
-  button.style.display="none";
-
- }catch(error){result.textContent="Ошибка отправки: "+error.message}
-
- finally{button.disabled=false}
-
-}
-
-/* ВХОДЯЩИЕ ЗАЯВКИ */
-
-async function loadIncomingRequests(){
-
- const container=el("incomingRequests"),refreshButton=el("refreshRequestsButton"),status=el("requestStatus");
-
- if(!container||!refreshButton||!status)return;
-
- container.textContent="Загружаем заявки...";status.textContent="";refreshButton.disabled=true;
-
- try{
-
-  const {data:userData,error:userError}=await client.auth.getUser();
-
-  if(userError)throw userError;
-
-  const user=userData.user;
-
-  if(!user){container.textContent="Войди в аккаунт, чтобы видеть заявки.";return}
-
-  const {data:requests,error:requestsError}=await client.from("friend_requests").select("id,sender_id,created_at").eq("receiver_id",user.id).eq("status","pending").order("created_at",{ascending:false});
-
-  if(requestsError)throw requestsError;
-
-  container.replaceChildren();
-
-  if(!requests||requests.length===0){
-
-   const empty=document.createElement("p");empty.className="request-empty";empty.textContent="Пока нет входящих заявок 💜";container.appendChild(empty);return;
-
-  }
-
-  const senderIds=[...new Set(requests.map(r=>r.sender_id))];
-
-  const {data:profiles,error:profilesError}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",senderIds);
-
-  if(profilesError)throw profilesError;
-
-  const profilesById=new Map((profiles||[]).map(p=>[p.id,p]));
-
-  requests.forEach(request=>{
-
-   const profile=profilesById.get(request.sender_id)||{};
-
-   const card=document.createElement("div");card.className="request-card";
-
-   const top=document.createElement("div");top.style.display="flex";top.style.alignItems="center";top.style.gap="12px";
-
-   top.appendChild(avatarElement(profile.avatar_url));
-
-   const name=document.createElement("div");name.className="request-name";
-
-   name.textContent=displayName(profile)+" · @"+(profile.username||"user");
-
-   top.appendChild(name);
-
-   const actions=document.createElement("div");actions.className="request-actions";
-
-   const accept=document.createElement("button");accept.className="primary";accept.textContent="Принять";
-
-   accept.addEventListener("click",()=>respondToRequest(request.id,"accepted"));
-
-   const reject=document.createElement("button");reject.className="secondary";reject.textContent="Отклонить";
-
-   reject.addEventListener("click",()=>respondToRequest(request.id,"rejected"));
-
-   actions.append(accept,reject);card.append(top,actions);container.appendChild(card);
-
-  });
-
- }catch(error){container.textContent="Ошибка загрузки заявок: "+error.message}
-
- finally{refreshButton.disabled=false}
-
-}
-
-async function respondToRequest(requestId,newStatus){
-
- const status=el("requestStatus");
-
- status.textContent=newStatus==="accepted"?"💜 Принимаем заявку...":"Отклоняем заявку...";
-
- try{
-
-  const {error}=await client.rpc("respond_to_friend_request",{p_request_id:requestId,p_status:newStatus});
-
-  if(error)throw error;
-
-  status.textContent=newStatus==="accepted"?"💜 Заявка принята! Теперь вы друзья.":"Заявка отклонена.";
-
-  await loadIncomingRequests();await loadFriends();
-
- }catch(error){status.textContent="Ошибка: "+error.message}
-
-}
-
-/* СПИСОК ДРУЗЕЙ */
-
-async function loadFriends(){
-
- if(!currentUser){
-
-  const {data,error}=await client.auth.getUser();
-
-  if(error||!data.user)return;
-
-  currentUser=data.user;
-
- }
-
- const list=el("chatList"),empty=el("friendsEmpty");
-
- if(currentChatUser)return;
-
- list.innerHTML='<div class="chat-hint">Загружаем друзей...</div>';
-
- try{
-
-  const me=currentUser.id;
-
-  const [sent,received]=await Promise.all([
-
-   client.from("friend_requests").select("receiver_id").eq("sender_id",me).eq("status","accepted"),
-
-   client.from("friend_requests").select("sender_id").eq("receiver_id",me).eq("status","accepted")
-
-  ]);
-
-  if(sent.error)throw sent.error;if(received.error)throw received.error;
-
-  const ids=[...new Set([...(sent.data||[]).map(x=>x.receiver_id),...(received.data||[]).map(x=>x.sender_id)])];
-
-  if(ids.length===0){list.replaceChildren();empty.style.display="flex";return}
-
-  const {data:profiles,error}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
-
-  if(error)throw error;
-
-  list.replaceChildren();empty.style.display="none";
-
-  (profiles||[]).forEach(profile=>{
-
-   const button=document.createElement("button");button.className="chat-person";
-
-   button.appendChild(avatarElement(profile.avatar_url));
-
-   const info=document.createElement("span");info.className="chat-person-info";
-
-   const name=document.createElement("span");name.className="chat-person-name";name.textContent=displayName(profile);
-
-   const sub=document.createElement("span");sub.className="chat-person-sub";sub.textContent="@"+profile.username+" · Нажми, чтобы открыть переписку";
-
-   const arrow=document.createElement("span");arrow.className="chat-open-arrow";arrow.textContent="›";
-
-   info.append(name,sub);button.append(info,arrow);
-
-   button.addEventListener("click",()=>openConversation(profile.id,profile.username,profile.display_name,profile.avatar_url));
-
-   list.appendChild(button);
-
-  });
-
- }catch(error){
-
-  list.innerHTML="";
-
-  const message=document.createElement("p");message.className="chat-hint";
-
-  message.textContent="Не удалось загрузить друзей: "+error.message;list.appendChild(message);
-
- }
-
-}
-
-/* ОТКРЫТИЕ ПЕРЕПИСКИ */
-
-async function openConversation(userId,username,name=null,avatarUrl=null){
-
- if(!currentUser){
-
-  const {data,error}=await client.auth.getUser();
-
-  if(error||!data.user){alert("Сначала войди в аккаунт.");return}
-
-  currentUser=data.user;
-
- }
-
- const {data:friendship,error:friendError}=await getFriendship(currentUser.id,userId);
-
- if(friendError){alert("Ошибка проверки дружбы: "+friendError.message);return}
-
- if(!friendship){alert("Отправлять сообщения можно только друзьям.");return}
-
- stopMessageRealtime();
-
- currentChatUser={id:userId,username,display_name:name,avatar_url:avatarUrl};
-
- knownMessageIds=new Set();messageElements=new Map();lastRenderedDateKey=null;
-
- el("chatList").style.display="none";el("friendsEmpty").style.display="none";
-
- el("conversationView").classList.add("open");
-
- el("chatFriendName").textContent=name?.trim()||username;
-
- el("chatFriendSub").textContent="@"+username+" · Yami Messenger";
-
- const chatAvatar=el("chatFriendAvatar");
-
- if(avatarUrl){chatAvatar.src=avatarUrl;chatAvatar.style.display="block"}
-
- else chatAvatar.style.display="none";
-
- el("messageList").innerHTML='<div class="chat-hint">Загружаем переписку...</div>';
-
- el("messageInput").value="";
-
- await loadMessages();
-
- if(!currentChatUser||currentChatUser.id!==userId)return;
-
- subscribeToMessages();await markIncomingMessagesRead();
-
-}
-
-function closeConversation(){
-
- stopMessageRealtime();currentChatUser=null;
-
- knownMessageIds.clear();messageElements.clear();lastRenderedDateKey=null;
-
- el("conversationView").classList.remove("open");
-
- el("chatList").style.display="flex";loadFriends();
-
-}
-
-function stopMessageRealtime(){
-
- if(messageChannel){client.removeChannel(messageChannel);messageChannel=null}
-
-}
-
-/* ДАТЫ СООБЩЕНИЙ */
-
-function getDateKey(date){
-
- return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
-
-}
-
-function getDateLabel(date){
-
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-
- const messageDay=new Date(date.getFullYear(),date.getMonth(),date.getDate());
-
- const diff=Math.round((today-messageDay)/86400000);
-
- if(diff===0)return "СЕГОДНЯ";
-
- if(diff===1)return "ВЧЕРА";
-
- return date.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:date.getFullYear()===now.getFullYear()?undefined:"numeric"}).toUpperCase();
-
-}
-
-function addDateDivider(date){
-
- const divider=document.createElement("div");divider.className="message-date-divider";
-
- const label=document.createElement("span");label.textContent=getDateLabel(date);
-
- divider.appendChild(label);el("messageList").appendChild(divider);
-
-}
-
-/* СТАТУСЫ СООБЩЕНИЙ */
-
-function updateMessageStatus(messageId,readAt){
-
- const entry=messageElements.get(messageId);if(!entry||!entry.status)return;
-
- if(readAt){entry.status.textContent="✓✓ Прочитано";entry.status.classList.add("read")}
-
- else{entry.status.textContent="✓ Отправлено";entry.status.classList.remove("read")}
-
-}
-
-async function markIncomingMessagesRead(){
-
- if(markingMessagesRead||!currentChatUser||!currentUser)return;
-
- markingMessagesRead=true;const chatId=currentChatUser.id;
-
- try{
-
-  const {error}=await client.from("messages").update({read_at:new Date().toISOString()})
-
-   .eq("sender_id",chatId).eq("receiver_id",currentUser.id).is("read_at",null);
-
-  if(error)throw error;
-
- }catch(error){console.error("Не удалось отметить сообщения прочитанными:",error)}
-
- finally{markingMessagesRead=false}
-
-}
-
-/* ИСТОРИЯ СООБЩЕНИЙ */
-
-async function loadMessages(){
-
- if(!currentChatUser||!currentUser)return;
-
- const list=el("messageList");list.innerHTML='<div class="chat-hint">Загружаем переписку...</div>';
-
- lastRenderedDateKey=null;
-
- try{
-
-  const [sent,received]=await Promise.all([
-
-   client.from("messages").select("id,sender_id,receiver_id,content,created_at,read_at")
-
-    .eq("sender_id",currentUser.id).eq("receiver_id",currentChatUser.id).order("created_at",{ascending:true}),
-
-   client.from("messages").select("id,sender_id,receiver_id,content,created_at,read_at")
-
-    .eq("sender_id",currentChatUser.id).eq("receiver_id",currentUser.id).order("created_at",{ascending:true})
-
-  ]);
-
-  if(sent.error)throw sent.error;if(received.error)throw received.error;
-
-  const messages=[...(sent.data||[]),...(received.data||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-
-  list.replaceChildren();knownMessageIds.clear();messageElements.clear();lastRenderedDateKey=null;
-
-  if(messages.length===0){
-
-   const hint=document.createElement("div");hint.className="chat-hint";hint.textContent="Это начало вашей переписки 💜";list.appendChild(hint);
-
-  }else messages.forEach(renderMessage);
-
-  scrollMessagesToBottom();
-
- }catch(error){
-
-  list.innerHTML="";const hint=document.createElement("div");hint.className="chat-hint";
-
-  hint.textContent="Ошибка загрузки сообщений: "+error.message;list.appendChild(hint);
-
- }
-
-}
-
-function renderMessage(message){
-
- if(knownMessageIds.has(message.id)){updateMessageStatus(message.id,message.read_at);return}
-
- knownMessageIds.add(message.id);
-
- const list=el("messageList"),hint=list.querySelector(".chat-hint");
-
- if(hint&&hint.textContent.includes("начало вашей"))hint.remove();
-
- const messageDate=new Date(message.created_at);if(Number.isNaN(messageDate.getTime()))return;
-
- const dateKey=getDateKey(messageDate);
-
- if(dateKey!==lastRenderedDateKey){addDateDivider(messageDate);lastRenderedDateKey=dateKey}
-
- const isMine=message.sender_id===currentUser.id;
-
- const row=document.createElement("div");row.className="message-row"+(isMine?" mine":"");
-
- const bubble=document.createElement("div");bubble.className="message-bubble";
-
- const content=document.createElement("div");content.textContent=message.content;
-
- const meta=document.createElement("div");meta.className="message-meta";
-
- const time=document.createElement("div");time.className="message-time";
-
- time.textContent=messageDate.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-
- meta.appendChild(time);let status=null;
-
- if(isMine){
-
-  status=document.createElement("div");status.className="message-status";
-
-  status.textContent=message.read_at?"✓✓ Прочитано":"✓ Отправлено";
-
-  if(message.read_at)status.classList.add("read");meta.appendChild(status);
-
- }
-
- bubble.append(content,meta);row.appendChild(bubble);list.appendChild(row);
-
- messageElements.set(message.id,{row,status});scrollMessagesToBottom();
-
-}
-
-function scrollMessagesToBottom(){const list=el("messageList");list.scrollTop=list.scrollHeight}
-
-/* REALTIME */
-
-function subscribeToMessages(){
-
- if(!currentChatUser||!currentUser)return;
-
- stopMessageRealtime();const chatId=currentChatUser.id;
-
- messageChannel=client.channel("yami-chat-"+currentUser.id+"-"+chatId);
-
- messageChannel
-
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"receiver_id=eq."+currentUser.id},payload=>{
-
-  const m=payload.new;
-
-  if(currentChatUser&&m.sender_id===currentChatUser.id&&m.receiver_id===currentUser.id){renderMessage(m);markIncomingMessagesRead()}
-
- })
-
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"sender_id=eq."+currentUser.id},payload=>{
-
-  const m=payload.new;
-
-  if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id)renderMessage(m);
-
- })
-
- .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:"sender_id=eq."+currentUser.id},payload=>{
-
-  const m=payload.new;
-
-  if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id)updateMessageStatus(m.id,m.read_at);
-
- })
-
- .subscribe();
-
-}
-
-/* ОТПРАВКА */
-
-async function sendMessage(){
-
- const input=el("messageInput"),button=el("sendMessageButton"),content=input.value.trim();
-
- if(!content||!currentChatUser||!currentUser)return;
-
- if(content.length>5000){alert("Сообщение слишком длинное.");return}
-
- button.disabled=true;
-
- try{
-
-  const {data,error}=await client.from("messages").insert({
-
-   sender_id:currentUser.id,receiver_id:currentChatUser.id,content
-
-  }).select("id,sender_id,receiver_id,content,created_at,read_at").single();
-
-  if(error)throw error;input.value="";if(data)renderMessage(data);
-
- }catch(error){alert("Не удалось отправить сообщение: "+error.message)}
-
- finally{button.disabled=false;input.focus()}
-
-}
-
-el("messageInput").addEventListener("keydown",event=>{
-
- if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}
-
-});
-
-/* ВЫХОД И АВТОРИЗАЦИЯ */
-
-async function logout(){
-
- stopMessageRealtime();const {error}=await client.auth.signOut();
-
- if(error){alert(error.message);return}
-
- currentUser=null;currentProfile=null;currentChatUser=null;
-
- knownMessageIds.clear();messageElements.clear();
-
- el("searchResult").textContent="";el("searchUsername").value="";
-
- el("addFriendButton").style.display="none";el("writeFriendButton").style.display="none";
-
- el("incomingRequests").textContent="";el("requestStatus").textContent="";
-
- el("chatList").replaceChildren();
-
- foundUserId=null;foundUsername=null;foundDisplayName=null;foundAvatarUrl=null;
-
- showWelcome();
-
-}
+try{applyTheme(localStorage.getItem("yami-theme")||"amethyst")}catch(e){applyTheme("amethyst")}
 
 function openModal(type){
-
- authMode=type;el("modal").style.display="flex";
-
- el("modalTitle").textContent=type==="register"?"Создать аккаунт":"Войти в Yami";
-
- el("modalText").textContent=type==="register"?"Добро пожаловать в Yami!":"Рады снова тебя видеть!";
-
- el("usernameField").style.display=type==="register"?"block":"none";
-
- el("status").textContent="";el("password").value="";
-
+ authMode=type;$("modal").style.display="flex";
+ $("modalTitle").textContent=type==="register"?"Создать аккаунт":"Войти в Yami";
+ $("modalText").textContent=type==="register"?"Придумай уникальный username и зарегистрируйся.":"Рады снова тебя видеть!";
+ $("usernameField").style.display=type==="register"?"block":"none";
+ $("status").textContent="";$("password").value="";
 }
-
-function closeModal(){el("modal").style.display="none"}
-
-client.auth.onAuthStateChange((event,session)=>{
-
- if(session){setTimeout(()=>showAccount(),0)}
-
- else{
-
-  currentUser=null;currentProfile=null;currentChatUser=null;
-
-  stopMessageRealtime();showWelcome();
-
+function closeModal(){$("modal").style.display="none"}
+async function submitAuth(){
+ const email=$("email").value.trim(),password=$("password").value,username=$("username").value.trim().toLowerCase();
+ const status=$("status"),button=$("submitButton");
+ if(!email||!password){status.textContent="Заполни почту и пароль.";return}
+ if(password.length<6){status.textContent="Пароль должен содержать минимум 6 символов.";return}
+ if(authMode==="register"&&!/^[a-z0-9_]{3,20}$/.test(username)){status.textContent="Username: 3–20 символов, английские буквы, цифры и _";return}
+ button.disabled=true;status.textContent="Подключаемся…";
+ try{
+  const result=authMode==="register"
+   ?await client.auth.signUp({email,password,options:{data:{username}}})
+   :await client.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(authMode==="register"&&!result.data.session){status.textContent="Аккаунт создан! Проверь почту и подтверди адрес, затем войди.";return}
+  closeModal();await showAccount();
+ }catch(error){status.textContent="Ошибка: "+error.message}
+ finally{button.disabled=false}
+}
+function setAppMode(enabled){
+ document.body.classList.toggle("app-mode",enabled);
+ $("welcomeScreen").style.display=enabled?"none":"flex";
+ $("messengerApp").style.display=enabled?"block":"none";
+ $("yamiNav").style.display=enabled?"flex":"none";
+}
+async function showAccount(){
+ try{
+  const {data,error}=await client.auth.getUser();if(error)throw error;
+  if(!data.user){currentUser=null;setAppMode(false);return}
+  currentUser=data.user;
+  const {data:profile,error:profileError}=await client.from("profiles").select("id,username,display_name,avatar_url").eq("id",currentUser.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile)throw new Error("Профиль не найден. Проверь создание профиля в Supabase.");
+  currentProfile=profile;
+  setAppMode(true);
+  renderProfile();
+  $("headerUsername").textContent="@"+(profile.username||"user");
+  switchTab("chats");
+  await Promise.all([loadFriends(),loadIncomingRequests()]);
+  subscribeToMessages();
+ }catch(error){console.error(error);$("status").textContent="Не удалось загрузить профиль: "+error.message;if(!currentUser)setAppMode(false)}
+}
+function renderProfile(){
+ if(!currentProfile)return;
+ const username=currentProfile.username||"user",display=currentProfile.display_name||username;
+ $("profileDisplayName").textContent=display;$("profileUsername").textContent="@"+username;
+ $("displayNameInput").value=currentProfile.display_name||"";
+ $("profileEmail").textContent=currentUser?.email||"";
+ $("profileAvatar").innerHTML=currentProfile.avatar_url?'<img alt="Аватар" src="'+escapeAttr(currentProfile.avatar_url)+'">':escapeHtml((display[0]||"Y").toUpperCase());
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(value){return escapeHtml(value)}
+function switchTab(tab){
+ ["chats","friends","crystals","profile"].forEach(name=>$ (name+"Section").classList.toggle("active",name===tab));
+ document.querySelectorAll(".nav button").forEach((button,index)=>button.classList.toggle("active",["chats","friends","crystals","profile"][index]===tab));
+ if(tab==="chats")loadFriends();
+ if(tab==="friends"){loadFriends();loadIncomingRequests()}
+}
+async function searchUser(){
+ const username=$("searchUsername").value.trim().replace(/^@/,"").toLowerCase();
+ $("searchResult").textContent="";$("addFriendButton").style.display="none";foundUserId=null;foundUsername=null;
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){$("searchResult").textContent="Введи корректный username (3–20 символов).";return}
+ $("searchButton").disabled=true;$("searchResult").textContent="Ищем пользователя…";
+ try{
+  const {data,error}=await client.from("profiles").select("id,username").eq("username",username).maybeSingle();
+  if(error)throw error;if(!data){$("searchResult").textContent="Пользователь не найден.";return}
+  if(data.id===currentUser.id){$("searchResult").textContent="Это твой собственный профиль 💜";return}
+  foundUserId=data.id;foundUsername=data.username;
+  const {data:existing,error:existingError}=await client.from("friend_requests").select("id,status,sender_id,receiver_id").or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+data.id+"),and(sender_id.eq."+data.id+",receiver_id.eq."+currentUser.id+")");
+  if(existingError)throw existingError;
+  const relation=(existing||[]).find(x=>x.status==="accepted");
+  if(relation){$("searchResult").textContent="Вы уже друзья 💜";return}
+  const pending=(existing||[]).find(x=>x.status==="pending");
+  if(pending){$("searchResult").textContent=pending.sender_id===currentUser.id?"Заявка уже отправлена.":"Этот пользователь уже отправил тебе заявку — проверь входящие.";return}
+  $("searchResult").textContent="Найден пользователь: @"+data.username;
+  $("addFriendButton").style.display="block";
+ }catch(error){$("searchResult").textContent="Ошибка поиска: "+error.message}
+ finally{$("searchButton").disabled=false}
+}
+async function sendFriendRequest(){
+ if(!foundUserId)return;
+ $("addFriendButton").disabled=true;
+ try{
+  const {error}=await client.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:foundUserId,status:"pending"});
+  if(error)throw error;
+  $("searchResult").textContent="Заявка отправлена пользователю @"+foundUsername+" 💜";
+  $("addFriendButton").style.display="none";
+ }catch(error){$("searchResult").textContent="Не удалось отправить заявку: "+error.message}
+ finally{$("addFriendButton").disabled=false}
+}
+async function loadIncomingRequests(){
+ const box=$("incomingRequests");if(!currentUser||!box)return;
+ box.innerHTML='<p class="muted">Загружаем…</p>';
+ try{
+  const {data:requests,error}=await client.from("friend_requests").select("id,sender_id,created_at").eq("receiver_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});
+  if(error)throw error;
+  if(!requests?.length){box.innerHTML='<p class="muted">Пока нет входящих заявок 💜</p>';return}
+  const ids=[...new Set(requests.map(r=>r.sender_id))];
+  const {data:profiles,error:profileError}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
+  if(profileError)throw profileError;
+  const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+  box.replaceChildren();
+  requests.forEach(request=>{
+   const profile=byId.get(request.sender_id)||{username:"пользователь"};
+   const card=document.createElement("div");card.className="request-card";
+   const name=document.createElement("strong");name.textContent="@"+profile.username;
+   const actions=document.createElement("div");actions.className="request-actions";
+   const accept=document.createElement("button");accept.className="primary";accept.textContent="Принять";accept.onclick=()=>respondToRequest(request.id,"accepted");
+   const reject=document.createElement("button");reject.className="secondary";reject.textContent="Отклонить";reject.onclick=()=>respondToRequest(request.id,"rejected");
+   actions.append(accept,reject);card.append(name,actions);box.append(card);
+  });
+ }catch(error){box.textContent="Ошибка загрузки заявок: "+error.message}
+}
+async function respondToRequest(id,status){
+ $("requestStatus").textContent=status==="accepted"?"Принимаем заявку…":"Отклоняем заявку…";
+ try{
+  const {error}=await client.rpc("respond_to_friend_request",{p_request_id:id,p_status:status});
+  if(error)throw error;
+  $("requestStatus").textContent=status==="accepted"?"Теперь вы друзья 💜":"Заявка отклонена.";
+  await Promise.all([loadIncomingRequests(),loadFriends()]);
+ }catch(error){$("requestStatus").textContent="Ошибка: "+error.message}
+}
+async function loadFriends(){
+ if(!currentUser)return;
+ const friendsBox=$("friendsList"),chatsBox=$("chatList");
+ try{
+  const {data:requests,error}=await client.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id);
+  if(error)throw error;
+  const ids=[...new Set((requests||[]).map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id))];
+  if(!ids.length){
+   friendsBox.innerHTML='<div class="empty"><div class="gem">💎</div>Пока нет друзей.<br>Найди пользователя и отправь заявку.</div>';
+   if(!activeFriend)chatsBox.innerHTML='<div class="empty"><div class="gem">💎</div>Здесь появятся твои переписки.<br>Добавь друзей, чтобы начать общение.</div>';
+   return;
+  }
+  const {data:profiles,error:profileError}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
+  if(profileError)throw profileError;
+  const people=profiles||[];
+  friendsBox.replaceChildren();chatsBox.replaceChildren();
+  people.forEach(person=>{
+   friendsBox.append(makePersonButton(person,false));
+   chatsBox.append(makePersonButton(person,true));
+  });
+ }catch(error){
+  friendsBox.textContent="Не удалось загрузить друзей: "+error.message;
+  chatsBox.textContent="Не удалось загрузить чаты: "+error.message;
  }
-
+}
+function makePersonButton(person,isChat){
+ const button=document.createElement("button");button.className=isChat?"chat-item":"person";
+ const avatar=document.createElement("div");avatar.className="avatar";
+ if(person.avatar_url){const img=document.createElement("img");img.src=person.avatar_url;img.alt="";avatar.append(img)}
+ else avatar.textContent=(person.display_name||person.username||"Y")[0].toUpperCase();
+ const info=document.createElement("div");info.className="person-info";
+ const name=document.createElement("div");name.className="person-name";name.textContent=person.display_name||"@"+person.username;
+ const sub=document.createElement("div");sub.className="person-sub";sub.textContent="@"+person.username;
+ info.append(name,sub);button.append(avatar,info);
+ if(isChat){const arrow=document.createElement("span");arrow.textContent="›";arrow.style.color="var(--accent2)";button.append(arrow)}
+ button.onclick=()=>openConversation(person);return button;
+}
+async function openConversation(friend){
+ activeFriend=friend;
+ $("chatList").style.display="none";$("chatView").style.display="block";
+ $("chatTitle").textContent=friend.display_name||"@"+friend.username;
+ $("chatAvatar").textContent=(friend.display_name||friend.username||"Y")[0].toUpperCase();
+ if(friend.avatar_url)$("chatAvatar").innerHTML='<img alt="" src="'+escapeAttr(friend.avatar_url)+'">';
+ await loadMessages();
+}
+function closeChat(){
+ activeFriend=null;cancelReply();$("chatView").style.display="none";$("chatList").style.display="flex";
+}
+async function loadMessages(){
+ if(!activeFriend||!currentUser||refreshingMessages)return;
+ refreshingMessages=true;
+ const box=$("messagesList");box.innerHTML='<p class="muted">Загружаем сообщения…</p>';
+ try{
+  const friendId=activeFriend.id;
+  const [outgoing,incoming]=await Promise.all([
+   client.from("messages").select("id,sender_id,receiver_id,content,created_at,read_at,reply_to,edited_at,deleted_at").eq("sender_id",currentUser.id).eq("receiver_id",friendId).order("created_at",{ascending:true}).limit(300),
+   client.from("messages").select("id,sender_id,receiver_id,content,created_at,read_at,reply_to,edited_at,deleted_at").eq("sender_id",friendId).eq("receiver_id",currentUser.id).order("created_at",{ascending:true}).limit(300)
+  ]);
+  if(outgoing.error)throw outgoing.error;if(incoming.error)throw incoming.error;
+  const messages=[...(outgoing.data||[]),...(incoming.data||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const messageIds=messages.map(m=>m.id);
+  let reactions=[];
+  if(messageIds.length){
+   const reactionResult=await client.from("message_reactions").select("id,message_id,user_id,emoji").in("message_id",messageIds);
+   if(reactionResult.error)throw reactionResult.error;
+   reactions=reactionResult.data||[];
+  }
+  const messageById=new Map(messages.map(m=>[m.id,m]));
+  const reactionsByMessage=new Map();
+  reactions.forEach(r=>{if(!reactionsByMessage.has(r.message_id))reactionsByMessage.set(r.message_id,[]);reactionsByMessage.get(r.message_id).push(r)});
+  box.replaceChildren();
+  if(!messages.length){box.innerHTML='<p class="muted" style="text-align:center">Это начало вашей переписки 💜</p>'}
+  messages.forEach(message=>renderMessage(message,messageById,reactionsByMessage.get(message.id)||[]));
+  box.scrollTop=box.scrollHeight;
+  const unread=(incoming.data||[]).filter(m=>!m.read_at).map(m=>m.id);
+  if(unread.length)await client.from("messages").update({read_at:new Date().toISOString()}).in("id",unread);
+ }catch(error){box.textContent="Ошибка загрузки сообщений: "+error.message}
+ finally{refreshingMessages=false}
+}
+function renderMessage(message,messageById=new Map(),reactions=[]){
+ const item=document.createElement("div");item.className="message"+(message.sender_id===currentUser.id?" mine":"");
+ if(message.reply_to){
+  const parent=messageById.get(message.reply_to);
+  const quote=document.createElement("div");quote.className="reply-preview";
+  quote.textContent=parent?(parent.deleted_at?"Удалённое сообщение":parent.content):"Ответ на сообщение";
+  item.append(quote);
+ }
+ const body=document.createElement("div");body.textContent=message.deleted_at?"Сообщение удалено":(message.content||"");
+ if(message.deleted_at)body.style.fontStyle="italic";
+ item.append(body);
+ if(message.edited_at&&!message.deleted_at){const edited=document.createElement("span");edited.className="message-time";edited.textContent="Изменено";item.append(edited)}
+ const reactionRow=document.createElement("div");reactionRow.className="reactions-row";
+ const grouped=new Map();reactions.forEach(r=>grouped.set(r.emoji,(grouped.get(r.emoji)||[]).concat(r)));
+ grouped.forEach((items,emoji)=>{
+  const chip=document.createElement("button");chip.className="reaction-chip"+(items.some(r=>r.user_id===currentUser.id)?" active":"");chip.textContent=emoji+" "+items.length;chip.onclick=()=>toggleReaction(message.id,emoji);reactionRow.append(chip);
+ });
+ if(reactions.length)item.append(reactionRow);
+ const time=document.createElement("span");time.className="message-time";
+ const date=new Date(message.created_at);time.textContent=date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(message.sender_id===currentUser.id?(message.read_at?" · Прочитано":" · Отправлено"):"");
+ item.append(time);
+ const tools=document.createElement("div");tools.className="message-tools";
+ const reply=document.createElement("button");reply.textContent="Ответить";reply.onclick=()=>startReply(message);tools.append(reply);
+ const react=document.createElement("button");react.textContent="😊 Реакция";react.onclick=()=>chooseReaction(message.id);tools.append(react);
+ if(message.sender_id===currentUser.id&&!message.deleted_at){
+  const edit=document.createElement("button");edit.textContent="Изменить";edit.onclick=()=>editMessage(message);tools.append(edit);
+  const remove=document.createElement("button");remove.textContent="Удалить";remove.onclick=()=>deleteMessage(message);tools.append(remove);
+ }
+ item.append(tools);$("messagesList").append(item);
+}
+function startReply(message){
+ if(message.deleted_at)return;
+ replyTarget=message;
+ $("replyingText").textContent="Ответ на: "+(message.content||"").slice(0,90);
+ $("replyingBar").style.display="flex";
+ $("messageInput").focus();
+}
+function cancelReply(){replyTarget=null;$("replyingBar").style.display="none";$("replyingText").textContent=""}
+async function editMessage(message){
+ const next=prompt("Измени текст сообщения:",message.content||"");
+ if(next===null)return;
+ const content=next.trim();if(!content){alert("Сообщение не может быть пустым.");return}
+ try{
+  const {error}=await client.from("messages").update({content,edited_at:new Date().toISOString()}).eq("id",message.id).eq("sender_id",currentUser.id);
+  if(error)throw error;await loadMessages();
+ }catch(error){alert("Не удалось изменить сообщение: "+error.message)}
+}
+async function deleteMessage(message){
+ if(!confirm("Удалить это сообщение? Оно будет помечено как удалённое у обоих участников."))return;
+ try{
+  const {error}=await client.from("messages").update({content:"",deleted_at:new Date().toISOString()}).eq("id",message.id).eq("sender_id",currentUser.id);
+  if(error)throw error;await loadMessages();
+ }catch(error){alert("Не удалось удалить сообщение: "+error.message)}
+}
+async function chooseReaction(messageId){
+ const emoji=prompt("Введи один эмодзи для реакции:","💜");
+ if(!emoji)return;
+ await toggleReaction(messageId,emoji.trim());
+}
+async function toggleReaction(messageId,emoji){
+ if(!emoji||emoji.length>12)return;
+ try{
+  const {data:existing,error:findError}=await client.from("message_reactions").select("id").eq("message_id",messageId).eq("user_id",currentUser.id).eq("emoji",emoji).maybeSingle();
+  if(findError)throw findError;
+  if(existing){const {error}=await client.from("message_reactions").delete().eq("id",existing.id);if(error)throw error}
+  else{const {error}=await client.from("message_reactions").insert({message_id:messageId,user_id:currentUser.id,emoji});if(error)throw error}
+  await loadMessages();
+ }catch(error){alert("Не удалось сохранить реакцию: "+error.message)}
+}
+async function sendMessage(){
+ const input=$("messageInput"),content=input.value.trim();
+ if(!content||!activeFriend)return;
+ const button=$("sendButton");button.disabled=true;$("chatStatus").textContent="Отправляем…";
+ try{
+  const payload={sender_id:currentUser.id,receiver_id:activeFriend.id,content};
+  if(replyTarget)payload.reply_to=replyTarget.id;
+  const {error}=await client.from("messages").insert(payload);
+  if(error)throw error;
+  input.value="";cancelReply();$("chatStatus").textContent="";
+  await loadMessages();
+ }catch(error){$("chatStatus").textContent="Не удалось отправить: "+error.message}
+ finally{button.disabled=false;input.focus()}
+}
+$("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}
 });
-
+function subscribeToMessages(){
+ if(messageChannel){client.removeChannel(messageChannel);messageChannel=null}
+ if(!currentUser)return;
+ messageChannel=client.channel("yami-messages-"+currentUser.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"receiver_id=eq."+currentUser.id},payload=>{
+   if(activeFriend&&(payload.new.sender_id===activeFriend.id||payload.new.receiver_id===activeFriend.id))loadMessages();
+   else loadFriends();
+  })
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"sender_id=eq."+currentUser.id},payload=>{
+   if(activeFriend&&(payload.new.sender_id===activeFriend.id||payload.new.receiver_id===activeFriend.id))loadMessages();
+   else loadFriends();
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions"},payload=>{
+   if(activeFriend)loadMessages();
+  }).subscribe();
+}
+async function saveProfile(){
+ const displayName=$("displayNameInput").value.trim();
+ if(!displayName){$("profileStatus").textContent="Имя не должно быть пустым.";return}
+ $("profileStatus").textContent="Сохраняем…";
+ try{
+  const {data,error}=await client.from("profiles").update({display_name:displayName}).eq("id",currentUser.id).select("id,username,display_name,avatar_url").single();
+  if(error)throw error;currentProfile=data;renderProfile();$("profileStatus").textContent="Имя профиля обновлено 💜";
+ }catch(error){$("profileStatus").textContent="Ошибка: "+error.message}
+}
+async function uploadAvatar(){
+ const file=$("avatarFile").files[0];if(!file){$("profileStatus").textContent="Сначала выбери изображение.";return}
+ if(!file.type.startsWith("image/")){$("profileStatus").textContent="Выбери файл изображения.";return}
+ if(file.size>5*1024*1024){$("profileStatus").textContent="Размер изображения должен быть не больше 5 МБ.";return}
+ $("profileStatus").textContent="Загружаем аватар…";
+ try{
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+  const {error:uploadError}=await client.storage.from("yami-avatars").upload(path,file,{upsert:true,contentType:file.type});
+  if(uploadError)throw uploadError;
+  const {data}=client.storage.from("yami-avatars").getPublicUrl(path);
+  const {data:profile,error}=await client.from("profiles").update({avatar_url:data.publicUrl}).eq("id",currentUser.id).select("id,username,display_name,avatar_url").single();
+  if(error)throw error;currentProfile=profile;renderProfile();$("profileStatus").textContent="Аватар обновлён 💜";
+ }catch(error){$("profileStatus").textContent="Ошибка загрузки: "+error.message}
+}
+async function logout(){
+ if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null}
+ const {error}=await client.auth.signOut();if(error){alert(error.message);return}
+ currentUser=null;currentProfile=null;activeFriend=null;foundUserId=null;foundUsername=null;
+ closeChat();setAppMode(false);
+}
+client.auth.onAuthStateChange((event,session)=>{
+ if(session){setTimeout(()=>showAccount(),0)}
+ else{currentUser=null;currentProfile=null;setAppMode(false)}
+});
 showAccount();
-
 </script>
-
 </body>
-
 </html>
