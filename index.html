@@ -110,8 +110,6 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 .title-icon{width:74px;height:68px;border-radius:28px;background:linear-gradient(145deg,#210b3c,#10071d);border:1px solid #512080;display:grid;place-items:center;color:#c77bff;box-shadow:0 0 20px #8d32dc33;font-size:35px}
 
-.title-icon svg{width:39px;height:39px}
-
 .yami-empty{min-height:320px;display:flex;align-items:center;justify-content:center;gap:24px;text-align:left;margin:28px 0 0;padding:24px 28px;background:linear-gradient(120deg,#0d0619ee,#08040fee);border:1px solid #48206e;border-radius:34px;box-shadow:0 0 26px #8b30d522,inset 0 0 28px #5e1b9222;position:relative;overflow:hidden}
 
 .yami-empty-art{width:min(43%,330px);min-width:145px;filter:drop-shadow(0 0 22px #9c39ff88)}
@@ -146,8 +144,6 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 .gem-card{background:linear-gradient(145deg,#160b25,#08040e);border:1px solid #57257e;border-radius:22px;padding:17px 12px;text-align:center;box-shadow:0 0 18px #802bc522}
 
-.gem-card svg{width:90px;height:100px;filter:drop-shadow(0 0 13px #a43eff66)}
-
 .gem-card h3{margin:8px 0 4px;color:#e8d2ff}
 
 .gem-card p{margin:0;color:#9e80bd;font-size:13px}
@@ -158,17 +154,21 @@ body.app-mode>header,body.app-mode>footer{display:none}
 
 .profile-gem{font-size:58px;filter:drop-shadow(0 0 18px #a43eff)}
 
-.profile-card h2{color:#e9d4ff}
+.profile-card h2{color:#e9d4ff;overflow-wrap:anywhere}
 
-.profile-card p{color:#a98bcf}
+.profile-card p{color:#a98bcf;overflow-wrap:anywhere}
 
 .profile-card .secondary{background:#170d24;color:#e8d4ff;border:1px solid #62358a}
+
+.profile-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #b66cff;box-shadow:0 0 25px #9c39ff66}
+
+.avatar-fallback{width:49px;height:49px;flex:0 0 49px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b66cff,#4b1684);font-size:22px;box-shadow:0 0 17px #9c39ff55}
 
 .chat-list{display:flex;flex-direction:column;gap:12px}
 
 .chat-person{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:15px;background:linear-gradient(120deg,#160b25,#090510);border:1px solid #51257a;border-radius:18px;color:#f5efff}
 
-.chat-avatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b66cff,#4b1684);font-size:22px;box-shadow:0 0 17px #9c39ff55}
+.chat-avatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#b66cff,#4b1684);font-size:22px;box-shadow:0 0 17px #9c39ff55}
 
 .chat-person-info{min-width:0;flex:1}
 
@@ -227,6 +227,22 @@ body.app-mode>header,body.app-mode>footer{display:none}
 .chat-hint{text-align:center;color:#a98bcf;font-size:13px;padding:22px 8px}
 
 #friendsEmpty{display:none}
+
+.profile-edit{margin-top:22px;text-align:left;border-top:1px solid #58317f;padding-top:20px}
+
+.profile-edit label{display:block;color:#d8b5ff;margin:14px 0 7px;font-size:14px}
+
+.profile-edit input[type=text]{width:100%;padding:13px;background:#09070e;border:1px solid #49345f;border-radius:10px;color:white;font-size:16px}
+
+.profile-edit input[type=file]{display:none}
+
+.profile-edit button{width:100%;margin-top:10px}
+
+.profile-preview{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid #b66cff;display:block;margin:10px auto 15px}
+
+.profile-id{font-size:13px;color:#a98bcf}
+
+#profileStatus{color:#c9a8ff;line-height:1.5;overflow-wrap:anywhere;text-align:center;min-height:22px}
 
 @media(max-width:520px){
 
@@ -354,9 +370,9 @@ YAMI <span>✦</span><span class="brand-pill">Messenger</span>
 
 <div class="yami-actions">
 
-<button class="yami-icon" aria-label="Поиск пользователей" onclick="switchTab('friends');setTimeout(()=>document.getElementById('searchUsername').focus(),80)">⌕</button>
+<button class="yami-icon" aria-label="Поиск пользователей" onclick="switchTab('friends');setTimeout(()=>el('searchUsername').focus(),80)">⌕</button>
 
-<button class="yami-icon" aria-label="Добавить друга" onclick="switchTab('friends');setTimeout(()=>document.getElementById('searchUsername').focus(),80)">＋</button>
+<button class="yami-icon" aria-label="Добавить друга" onclick="switchTab('friends');setTimeout(()=>el('searchUsername').focus(),80)">＋</button>
 
 </div>
 
@@ -382,11 +398,17 @@ YAMI <span>✦</span><span class="brand-pill">Messenger</span>
 
 <button class="chat-back" onclick="closeConversation()">←</button>
 
+<div style="display:flex;align-items:center;gap:10px;min-width:0">
+
+<img id="chatFriendAvatar" class="chat-avatar" alt="Аватар" style="display:none">
+
 <div>
 
 <div class="chat-top-name" id="chatFriendName">@user</div>
 
-<div class="chat-top-sub">Yami Messenger</div>
+<div class="chat-top-sub" id="chatFriendSub">Yami Messenger</div>
+
+</div>
 
 </div>
 
@@ -438,7 +460,43 @@ YAMI <span>✦</span><span class="brand-pill">Messenger</span>
 
 <h1 class="yami-title"><span class="title-icon">◉</span>Профиль</h1>
 
-<div class="profile-card"><div class="profile-gem">💎</div><h2 id="appProfileName">Yami User</h2><p>Твой профиль Yami Messenger</p><button class="secondary" onclick="logout()">Выйти из аккаунта</button></div>
+<div class="profile-card">
+
+<img id="profileAvatarPreview" class="profile-avatar" src="" alt="Аватар" style="display:none">
+
+<div id="profileGemFallback" class="profile-gem">💎</div>
+
+<h2 id="appProfileName">Yami User</h2>
+
+<p class="profile-id" id="appProfileId">@username</p>
+
+<div class="profile-edit">
+
+<h3 style="color:#d8b5ff;text-align:center">✦ Настройки профиля</h3>
+
+<label for="displayNameInput">Твой никнейм</label>
+
+<input id="displayNameInput" type="text" maxlength="40" placeholder="Например, Алекс">
+
+<label>Аватар профиля</label>
+
+<img id="avatarEditPreview" class="profile-preview" src="" alt="Предпросмотр" style="display:none">
+
+<input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+
+<button class="secondary" onclick="el('avatarFileInput').click()">📷 Выбрать фотографию</button>
+
+<button class="secondary" onclick="removeAvatar()">Удалить аватар</button>
+
+<button class="primary" id="saveProfileButton" onclick="saveProfile()">Сохранить изменения</button>
+
+<p id="profileStatus"></p>
+
+</div>
+
+<button class="secondary" onclick="logout()" style="margin-top:20px">Выйти из аккаунта</button>
+
+</div>
 
 </section>
 
@@ -494,27 +552,77 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let authMode="login";
 
-let foundUserId=null;
+let foundUserId=null,foundUsername=null,foundDisplayName=null,foundAvatarUrl=null;
 
-let foundUsername=null;
+let currentUser=null,currentProfile=null,currentChatUser=null;
 
-let currentUser=null;
+let messageChannel=null,knownMessageIds=new Set(),lastRenderedDateKey=null;
 
-let currentChatUser=null;
+let messageElements=new Map(),markingMessagesRead=false;
 
-let messageChannel=null;
-
-let knownMessageIds=new Set();
-
-let lastRenderedDateKey=null;
-
-let messageElements=new Map();
-
-let markingMessagesRead=false;
+let selectedAvatarFile=null,avatarRemoved=false;
 
 function el(id){return document.getElementById(id)}
 
-function showMessenger(name){
+function displayName(profile){return profile?.display_name?.trim()||profile?.username||"Yami User"}
+
+function avatarElement(url,className="chat-avatar"){
+
+ if(url){
+
+  const img=document.createElement("img");
+
+  img.className=className;img.src=url;img.alt="Аватар";
+
+  img.onerror=()=>{const fallback=document.createElement("span");fallback.className="avatar-fallback";fallback.textContent="💜";img.replaceWith(fallback)};
+
+  return img;
+
+ }
+
+ const fallback=document.createElement("span");fallback.className="avatar-fallback";fallback.textContent="💜";return fallback;
+
+}
+
+function updateOwnProfileUI(){
+
+ if(!currentProfile)return;
+
+ const name=displayName(currentProfile);
+
+ el("appProfileName").textContent=name;
+
+ el("appProfileId").textContent="@"+currentProfile.username;
+
+ el("profileName").textContent=name+" · @"+currentProfile.username;
+
+ el("displayNameInput").value=currentProfile.display_name||"";
+
+ if(currentProfile.avatar_url){
+
+  el("profileAvatarPreview").src=currentProfile.avatar_url;
+
+  el("profileAvatarPreview").style.display="block";
+
+  el("profileGemFallback").style.display="none";
+
+  el("avatarEditPreview").src=currentProfile.avatar_url;
+
+  el("avatarEditPreview").style.display="block";
+
+ }else{
+
+  el("profileAvatarPreview").style.display="none";
+
+  el("profileGemFallback").style.display="block";
+
+  el("avatarEditPreview").style.display="none";
+
+ }
+
+}
+
+function showMessenger(){
 
  document.body.classList.add("app-mode");
 
@@ -524,9 +632,7 @@ function showMessenger(name){
 
  el("yamiNav").style.display="flex";
 
- el("appProfileName").textContent="@"+name;
-
- el("profileName").textContent="@"+name;
+ updateOwnProfileUI();
 
  const account=el("account");
 
@@ -566,31 +672,25 @@ function switchTab(tab){
 
  tabs.forEach(name=>el(name+"Section").classList.toggle("active",name===tab));
 
- document.querySelectorAll(".yami-nav button").forEach((button,index)=>{
-
-  button.classList.toggle("active",tabs[index]===tab);
-
- });
+ document.querySelectorAll(".yami-nav button").forEach((button,index)=>button.classList.toggle("active",tabs[index]===tab));
 
  if(tab==="chats"&&!currentChatUser)loadFriends();
+
+ if(tab==="profile")updateOwnProfileUI();
 
 }
 
 async function submitAuth(){
 
- const email=el("email").value.trim();
-
- const password=el("password").value;
+ const email=el("email").value.trim(),password=el("password").value;
 
  const username=el("username").value.trim().toLowerCase();
 
- const status=el("status");
+ const status=el("status"),button=el("submitButton");
 
- const button=el("submitButton");
+ if(!email||!password){status.textContent="Заполни почту и пароль.";return}
 
- if(!email||!password){status.textContent="Заполни почту и пароль.";return;}
-
- if(password.length<6){status.textContent="Пароль должен содержать минимум 6 символов.";return;}
+ if(password.length<6){status.textContent="Пароль должен содержать минимум 6 символов.";return}
 
  if(authMode==="register"&&!/^[a-z0-9_]{3,20}$/.test(username)){
 
@@ -604,33 +704,23 @@ async function submitAuth(){
 
   let result;
 
-  if(authMode==="register"){
+  if(authMode==="register")result=await client.auth.signUp({email,password,options:{data:{username}}});
 
-   result=await client.auth.signUp({email,password,options:{data:{username}}});
-
-  }else{
-
-   result=await client.auth.signInWithPassword({email,password});
-
-  }
+  else result=await client.auth.signInWithPassword({email,password});
 
   if(result.error)throw result.error;
 
   if(authMode==="register"&&!result.data.session){
 
-   status.textContent="Аккаунт создан! Проверь почту и подтверди адрес. Затем войди.";
-
-   return;
+   status.textContent="Аккаунт создан! Проверь почту и подтверди адрес. Затем войди.";return;
 
   }
 
-  closeModal();
+  closeModal();await showAccount();
 
-  await showAccount();
+ }catch(error){status.textContent="Ошибка: "+error.message}
 
- }catch(error){status.textContent="Ошибка: "+error.message;}
-
- finally{button.disabled=false;}
+ finally{button.disabled=false}
 
 }
 
@@ -644,17 +734,21 @@ async function showAccount(){
 
   const user=data.user;
 
-  if(!user){showWelcome();return;}
+  if(!user){showWelcome();return}
 
   currentUser=user;
 
-  const {data:profile,error:profileError}=await client.from("profiles").select("username").eq("id",user.id).maybeSingle();
+  const {data:profile,error:profileError}=await client.from("profiles")
+
+   .select("id,username,display_name,avatar_url").eq("id",user.id).maybeSingle();
 
   if(profileError)throw profileError;
 
-  const name=profile?.username||user.user_metadata?.username||user.email||"user";
+  if(!profile)throw new Error("Профиль не найден в таблице profiles.");
 
-  showMessenger(name);
+  currentProfile=profile;
+
+  showMessenger();
 
  }catch(error){
 
@@ -666,37 +760,139 @@ async function showAccount(){
 
 }
 
+/* РЕДАКТИРОВАНИЕ ПРОФИЛЯ */
+
+el("avatarFileInput").addEventListener("change",event=>{
+
+ const file=event.target.files?.[0];
+
+ if(!file)return;
+
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
+
+  el("profileStatus").textContent="Выбери JPG, PNG, WEBP или GIF.";event.target.value="";return;
+
+ }
+
+ if(file.size>5*1024*1024){
+
+  el("profileStatus").textContent="Размер фотографии не должен превышать 5 МБ.";event.target.value="";return;
+
+ }
+
+ selectedAvatarFile=file;avatarRemoved=false;
+
+ const preview=el("avatarEditPreview");
+
+ preview.src=URL.createObjectURL(file);preview.style.display="block";
+
+ el("profileStatus").textContent="Фото выбрано. Нажми «Сохранить изменения».";
+
+});
+
+async function saveProfile(){
+
+ if(!currentUser||!currentProfile)return;
+
+ const button=el("saveProfileButton"),status=el("profileStatus");
+
+ const name=el("displayNameInput").value.trim();
+
+ if(name.length>40){status.textContent="Никнейм должен быть не длиннее 40 символов.";return}
+
+ button.disabled=true;status.textContent="Сохраняем профиль...";
+
+ try{
+
+  let avatarUrl=currentProfile.avatar_url||null;
+
+  if(selectedAvatarFile){
+
+   const extension=selectedAvatarFile.name.split(".").pop().toLowerCase();
+
+   const path=currentUser.id+"/"+Date.now()+"."+extension;
+
+   const {error:uploadError}=await client.storage.from("yami-avatars")
+
+    .upload(path,selectedAvatarFile,{upsert:true,contentType:selectedAvatarFile.type});
+
+   if(uploadError)throw uploadError;
+
+   const {data}=client.storage.from("yami-avatars").getPublicUrl(path);
+
+   avatarUrl=data.publicUrl;
+
+  }else if(avatarRemoved){
+
+   avatarUrl=null;
+
+  }
+
+  const {data,error}=await client.from("profiles")
+
+   .update({display_name:name||null,avatar_url:avatarUrl})
+
+   .eq("id",currentUser.id)
+
+   .select("id,username,display_name,avatar_url").single();
+
+  if(error)throw error;
+
+  currentProfile=data;
+
+  selectedAvatarFile=null;avatarRemoved=false;el("avatarFileInput").value="";
+
+  updateOwnProfileUI();
+
+  status.textContent="💜 Профиль успешно обновлён!";
+
+  await loadFriends();
+
+ }catch(error){
+
+  console.error(error);status.textContent="Ошибка сохранения: "+error.message;
+
+ }finally{button.disabled=false}
+
+}
+
+function removeAvatar(){
+
+ selectedAvatarFile=null;avatarRemoved=true;el("avatarFileInput").value="";
+
+ el("avatarEditPreview").src="";el("avatarEditPreview").style.display="none";
+
+ el("profileStatus").textContent="Аватар будет удалён после сохранения.";
+
+}
+
+/* ПОИСК ПОЛЬЗОВАТЕЛЕЙ */
+
 async function searchUser(){
 
- const input=el("searchUsername");
+ const input=el("searchUsername"),result=el("searchResult"),button=el("searchButton");
 
- const result=el("searchResult");
-
- const button=el("searchButton");
-
- const addButton=el("addFriendButton");
-
- const writeButton=el("writeFriendButton");
+ const addButton=el("addFriendButton"),writeButton=el("writeFriendButton");
 
  const username=input.value.trim().replace(/^@/,"").toLowerCase();
 
- foundUserId=null;foundUsername=null;
+ foundUserId=null;foundUsername=null;foundDisplayName=null;foundAvatarUrl=null;
 
  addButton.style.display="none";writeButton.style.display="none";
 
- if(!username){result.textContent="Введи username.";return;}
+ if(!username){result.textContent="Введи username.";return}
 
- if(!/^[a-z0-9_]{3,20}$/.test(username)){result.textContent="Неверный формат username.";return;}
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){result.textContent="Неверный формат username.";return}
 
  button.disabled=true;result.textContent="🔎 Ищем пользователя...";
 
  try{
 
-  const {data,error}=await client.from("profiles").select("id,username").eq("username",username).maybeSingle();
+  const {data,error}=await client.from("profiles").select("id,username,display_name,avatar_url").eq("username",username).maybeSingle();
 
   if(error)throw error;
 
-  if(!data){result.textContent="Пользователь не найден.";return;}
+  if(!data){result.textContent="Пользователь не найден.";return}
 
   const {data:userData,error:userError}=await client.auth.getUser();
 
@@ -704,9 +900,11 @@ async function searchUser(){
 
   if(!userData.user)throw new Error("Сначала войди в аккаунт.");
 
-  if(data.id===userData.user.id){result.textContent="💜 Это твой собственный профиль!";return;}
+  if(data.id===userData.user.id){result.textContent="💜 Это твой собственный профиль!";return}
 
   foundUserId=data.id;foundUsername=data.username;
+
+  foundDisplayName=data.display_name;foundAvatarUrl=data.avatar_url;
 
   const {data:friendship,error:friendError}=await getFriendship(userData.user.id,data.id);
 
@@ -714,21 +912,21 @@ async function searchUser(){
 
   if(friendship){
 
-   result.textContent="💜 Вы уже друзья: @"+data.username;
+   result.textContent="💜 "+displayName(data)+" · @"+data.username+" — вы уже друзья.";
 
    writeButton.style.display="block";
 
   }else{
 
-   result.textContent="💜 Найден пользователь: @"+data.username;
+   result.textContent="💜 Найден пользователь: "+displayName(data)+" · @"+data.username;
 
    addButton.style.display="block";
 
   }
 
- }catch(error){result.textContent="Ошибка поиска: "+error.message;}
+ }catch(error){result.textContent="Ошибка поиска: "+error.message}
 
- finally{button.disabled=false;}
+ finally{button.disabled=false}
 
 }
 
@@ -756,7 +954,7 @@ async function openFoundChat(){
 
  if(!foundUserId||!foundUsername)return;
 
- await openConversation(foundUserId,foundUsername);
+ await openConversation(foundUserId,foundUsername,foundDisplayName,foundAvatarUrl);
 
  switchTab("chats");
 
@@ -764,11 +962,9 @@ async function openFoundChat(){
 
 async function sendFriendRequest(){
 
- const button=el("addFriendButton");
+ const button=el("addFriendButton"),result=el("searchResult");
 
- const result=el("searchResult");
-
- if(!foundUserId){result.textContent="Сначала найди пользователя.";return;}
+ if(!foundUserId){result.textContent="Сначала найди пользователя.";return}
 
  button.disabled=true;result.textContent="💜 Отправляем заявку...";
 
@@ -792,13 +988,9 @@ async function sendFriendRequest(){
 
    if(outgoing.status==="pending")result.textContent="💜 Заявка этому пользователю уже отправлена.";
 
-   else if(outgoing.status==="accepted"){
+   else if(outgoing.status==="accepted"){result.textContent="💜 Вы уже друзья!";el("writeFriendButton").style.display="block"}
 
-    result.textContent="💜 Вы уже друзья!";
-
-    el("writeFriendButton").style.display="block";
-
-   }else result.textContent="Эта заявка уже была отклонена.";
+   else result.textContent="Эта заявка уже была отклонена.";
 
    return;
 
@@ -808,11 +1000,7 @@ async function sendFriendRequest(){
 
   if(incomingError)throw incomingError;
 
-  if(incoming&&incoming.status==="pending"){
-
-   result.textContent="💜 Этот пользователь уже отправил тебе заявку. Посмотри входящие заявки!";return;
-
-  }
+  if(incoming&&incoming.status==="pending"){result.textContent="💜 Этот пользователь уже отправил тебе заявку. Посмотри входящие заявки!";return}
 
   const {error:insertError}=await client.from("friend_requests").insert({sender_id:current.id,receiver_id:foundUserId,status:"pending"});
 
@@ -822,19 +1010,17 @@ async function sendFriendRequest(){
 
   button.style.display="none";
 
- }catch(error){result.textContent="Ошибка отправки: "+error.message;}
+ }catch(error){result.textContent="Ошибка отправки: "+error.message}
 
- finally{button.disabled=false;}
+ finally{button.disabled=false}
 
 }
 
+/* ВХОДЯЩИЕ ЗАЯВКИ */
+
 async function loadIncomingRequests(){
 
- const container=el("incomingRequests");
-
- const refreshButton=el("refreshRequestsButton");
-
- const status=el("requestStatus");
+ const container=el("incomingRequests"),refreshButton=el("refreshRequestsButton"),status=el("requestStatus");
 
  if(!container||!refreshButton||!status)return;
 
@@ -848,7 +1034,7 @@ async function loadIncomingRequests(){
 
   const user=userData.user;
 
-  if(!user){container.textContent="Войди в аккаунт, чтобы видеть заявки.";return;}
+  if(!user){container.textContent="Войди в аккаунт, чтобы видеть заявки.";return}
 
   const {data:requests,error:requestsError}=await client.from("friend_requests").select("id,sender_id,created_at").eq("receiver_id",user.id).eq("status","pending").order("created_at",{ascending:false});
 
@@ -864,19 +1050,27 @@ async function loadIncomingRequests(){
 
   const senderIds=[...new Set(requests.map(r=>r.sender_id))];
 
-  const {data:profiles,error:profilesError}=await client.from("profiles").select("id,username").in("id",senderIds);
+  const {data:profiles,error:profilesError}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",senderIds);
 
   if(profilesError)throw profilesError;
 
-  const namesById=new Map((profiles||[]).map(p=>[p.id,p.username]));
+  const profilesById=new Map((profiles||[]).map(p=>[p.id,p]));
 
   requests.forEach(request=>{
 
+   const profile=profilesById.get(request.sender_id)||{};
+
    const card=document.createElement("div");card.className="request-card";
+
+   const top=document.createElement("div");top.style.display="flex";top.style.alignItems="center";top.style.gap="12px";
+
+   top.appendChild(avatarElement(profile.avatar_url));
 
    const name=document.createElement("div");name.className="request-name";
 
-   name.textContent="💜 @"+(namesById.get(request.sender_id)||"пользователь");
+   name.textContent=displayName(profile)+" · @"+(profile.username||"user");
+
+   top.appendChild(name);
 
    const actions=document.createElement("div");actions.className="request-actions";
 
@@ -888,13 +1082,13 @@ async function loadIncomingRequests(){
 
    reject.addEventListener("click",()=>respondToRequest(request.id,"rejected"));
 
-   actions.append(accept,reject);card.append(name,actions);container.appendChild(card);
+   actions.append(accept,reject);card.append(top,actions);container.appendChild(card);
 
   });
 
- }catch(error){container.textContent="Ошибка загрузки заявок: "+error.message;}
+ }catch(error){container.textContent="Ошибка загрузки заявок: "+error.message}
 
- finally{refreshButton.disabled=false;}
+ finally{refreshButton.disabled=false}
 
 }
 
@@ -912,11 +1106,9 @@ async function respondToRequest(requestId,newStatus){
 
   status.textContent=newStatus==="accepted"?"💜 Заявка принята! Теперь вы друзья.":"Заявка отклонена.";
 
-  await loadIncomingRequests();
+  await loadIncomingRequests();await loadFriends();
 
-  await loadFriends();
-
- }catch(error){status.textContent="Ошибка: "+error.message;}
+ }catch(error){status.textContent="Ошибка: "+error.message}
 
 }
 
@@ -934,9 +1126,7 @@ async function loadFriends(){
 
  }
 
- const list=el("chatList");
-
- const empty=el("friendsEmpty");
+ const list=el("chatList"),empty=el("friendsEmpty");
 
  if(currentChatUser)return;
 
@@ -954,25 +1144,13 @@ async function loadFriends(){
 
   ]);
 
-  if(sent.error)throw sent.error;
+  if(sent.error)throw sent.error;if(received.error)throw received.error;
 
-  if(received.error)throw received.error;
+  const ids=[...new Set([...(sent.data||[]).map(x=>x.receiver_id),...(received.data||[]).map(x=>x.sender_id)])];
 
-  const ids=[...new Set([
+  if(ids.length===0){list.replaceChildren();empty.style.display="flex";return}
 
-   ...(sent.data||[]).map(x=>x.receiver_id),
-
-   ...(received.data||[]).map(x=>x.sender_id)
-
-  ])];
-
-  if(ids.length===0){
-
-   list.replaceChildren();empty.style.display="flex";return;
-
-  }
-
-  const {data:profiles,error}=await client.from("profiles").select("id,username").in("id",ids);
+  const {data:profiles,error}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
 
   if(error)throw error;
 
@@ -980,23 +1158,21 @@ async function loadFriends(){
 
   (profiles||[]).forEach(profile=>{
 
-   const button=document.createElement("button");
+   const button=document.createElement("button");button.className="chat-person";
 
-   button.className="chat-person";
-
-   const avatar=document.createElement("span");avatar.className="chat-avatar";avatar.textContent="💜";
+   button.appendChild(avatarElement(profile.avatar_url));
 
    const info=document.createElement("span");info.className="chat-person-info";
 
-   const name=document.createElement("span");name.className="chat-person-name";name.textContent="@"+profile.username;
+   const name=document.createElement("span");name.className="chat-person-name";name.textContent=displayName(profile);
 
-   const sub=document.createElement("span");sub.className="chat-person-sub";sub.textContent="Нажми, чтобы открыть переписку";
+   const sub=document.createElement("span");sub.className="chat-person-sub";sub.textContent="@"+profile.username+" · Нажми, чтобы открыть переписку";
 
    const arrow=document.createElement("span");arrow.className="chat-open-arrow";arrow.textContent="›";
 
-   info.append(name,sub);button.append(avatar,info,arrow);
+   info.append(name,sub);button.append(info,arrow);
 
-   button.addEventListener("click",()=>openConversation(profile.id,profile.username));
+   button.addEventListener("click",()=>openConversation(profile.id,profile.username,profile.display_name,profile.avatar_url));
 
    list.appendChild(button);
 
@@ -1008,9 +1184,7 @@ async function loadFriends(){
 
   const message=document.createElement("p");message.className="chat-hint";
 
-  message.textContent="Не удалось загрузить друзей: "+error.message;
-
-  list.appendChild(message);
+  message.textContent="Не удалось загрузить друзей: "+error.message;list.appendChild(message);
 
  }
 
@@ -1018,13 +1192,13 @@ async function loadFriends(){
 
 /* ОТКРЫТИЕ ПЕРЕПИСКИ */
 
-async function openConversation(userId,username){
+async function openConversation(userId,username,name=null,avatarUrl=null){
 
  if(!currentUser){
 
   const {data,error}=await client.auth.getUser();
 
-  if(error||!data.user){alert("Сначала войди в аккаунт.");return;}
+  if(error||!data.user){alert("Сначала войди в аккаунт.");return}
 
   currentUser=data.user;
 
@@ -1032,27 +1206,29 @@ async function openConversation(userId,username){
 
  const {data:friendship,error:friendError}=await getFriendship(currentUser.id,userId);
 
- if(friendError){alert("Ошибка проверки дружбы: "+friendError.message);return;}
+ if(friendError){alert("Ошибка проверки дружбы: "+friendError.message);return}
 
- if(!friendship){alert("Отправлять сообщения можно только друзьям.");return;}
+ if(!friendship){alert("Отправлять сообщения можно только друзьям.");return}
 
  stopMessageRealtime();
 
- currentChatUser={id:userId,username};
+ currentChatUser={id:userId,username,display_name:name,avatar_url:avatarUrl};
 
- knownMessageIds=new Set();
+ knownMessageIds=new Set();messageElements=new Map();lastRenderedDateKey=null;
 
- messageElements=new Map();
-
- lastRenderedDateKey=null;
-
- el("chatList").style.display="none";
-
- el("friendsEmpty").style.display="none";
+ el("chatList").style.display="none";el("friendsEmpty").style.display="none";
 
  el("conversationView").classList.add("open");
 
- el("chatFriendName").textContent="@"+username;
+ el("chatFriendName").textContent=name?.trim()||username;
+
+ el("chatFriendSub").textContent="@"+username+" · Yami Messenger";
+
+ const chatAvatar=el("chatFriendAvatar");
+
+ if(avatarUrl){chatAvatar.src=avatarUrl;chatAvatar.style.display="block"}
+
+ else chatAvatar.style.display="none";
 
  el("messageList").innerHTML='<div class="chat-hint">Загружаем переписку...</div>';
 
@@ -1062,41 +1238,25 @@ async function openConversation(userId,username){
 
  if(!currentChatUser||currentChatUser.id!==userId)return;
 
- subscribeToMessages();
-
- await markIncomingMessagesRead();
+ subscribeToMessages();await markIncomingMessagesRead();
 
 }
 
 function closeConversation(){
 
- stopMessageRealtime();
+ stopMessageRealtime();currentChatUser=null;
 
- currentChatUser=null;
-
- knownMessageIds.clear();
-
- messageElements.clear();
-
- lastRenderedDateKey=null;
+ knownMessageIds.clear();messageElements.clear();lastRenderedDateKey=null;
 
  el("conversationView").classList.remove("open");
 
- el("chatList").style.display="flex";
-
- loadFriends();
+ el("chatList").style.display="flex";loadFriends();
 
 }
 
 function stopMessageRealtime(){
 
- if(messageChannel){
-
-  client.removeChannel(messageChannel);
-
-  messageChannel=null;
-
- }
+ if(messageChannel){client.removeChannel(messageChannel);messageChannel=null}
 
 }
 
@@ -1104,21 +1264,13 @@ function stopMessageRealtime(){
 
 function getDateKey(date){
 
- const year=date.getFullYear();
-
- const month=String(date.getMonth()+1).padStart(2,"0");
-
- const day=String(date.getDate()).padStart(2,"0");
-
- return `${year}-${month}-${day}`;
+ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
 
 }
 
 function getDateLabel(date){
 
- const now=new Date();
-
- const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 
  const messageDay=new Date(date.getFullYear(),date.getMonth(),date.getDate());
 
@@ -1128,91 +1280,49 @@ function getDateLabel(date){
 
  if(diff===1)return "ВЧЕРА";
 
- return date.toLocaleDateString("ru-RU",{
-
-  day:"numeric",
-
-  month:"long",
-
-  year:date.getFullYear()===now.getFullYear()?undefined:"numeric"
-
- }).toUpperCase();
+ return date.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:date.getFullYear()===now.getFullYear()?undefined:"numeric"}).toUpperCase();
 
 }
 
 function addDateDivider(date){
 
- const divider=document.createElement("div");
+ const divider=document.createElement("div");divider.className="message-date-divider";
 
- divider.className="message-date-divider";
+ const label=document.createElement("span");label.textContent=getDateLabel(date);
 
- const label=document.createElement("span");
-
- label.textContent=getDateLabel(date);
-
- divider.appendChild(label);
-
- el("messageList").appendChild(divider);
+ divider.appendChild(label);el("messageList").appendChild(divider);
 
 }
 
-/* ОТОБРАЖЕНИЕ СТАТУСА */
+/* СТАТУСЫ СООБЩЕНИЙ */
 
 function updateMessageStatus(messageId,readAt){
 
- const entry=messageElements.get(messageId);
+ const entry=messageElements.get(messageId);if(!entry||!entry.status)return;
 
- if(!entry||!entry.status)return;
+ if(readAt){entry.status.textContent="✓✓ Прочитано";entry.status.classList.add("read")}
 
- if(readAt){
-
-  entry.status.textContent="✓✓ Прочитано";
-
-  entry.status.classList.add("read");
-
- }else{
-
-  entry.status.textContent="✓ Отправлено";
-
-  entry.status.classList.remove("read");
-
- }
+ else{entry.status.textContent="✓ Отправлено";entry.status.classList.remove("read")}
 
 }
-
-/* ПОМЕТКА ВХОДЯЩИХ СООБЩЕНИЙ ПРОЧИТАННЫМИ */
 
 async function markIncomingMessagesRead(){
 
  if(markingMessagesRead||!currentChatUser||!currentUser)return;
 
- markingMessagesRead=true;
-
- const chatId=currentChatUser.id;
+ markingMessagesRead=true;const chatId=currentChatUser.id;
 
  try{
 
-  const {error}=await client.from("messages")
+  const {error}=await client.from("messages").update({read_at:new Date().toISOString()})
 
-   .update({read_at:new Date().toISOString()})
-
-   .eq("sender_id",chatId)
-
-   .eq("receiver_id",currentUser.id)
-
-   .is("read_at",null);
+   .eq("sender_id",chatId).eq("receiver_id",currentUser.id).is("read_at",null);
 
   if(error)throw error;
 
- }catch(error){
+ }catch(error){console.error("Не удалось отметить сообщения прочитанными:",error)}
 
-  console.error("Не удалось отметить сообщения прочитанными:",error);
-
- }finally{
-
-  markingMessagesRead=false;
-
- }
+ finally{markingMessagesRead=false}
 
 }
 
@@ -1222,9 +1332,7 @@ async function loadMessages(){
 
  if(!currentChatUser||!currentUser)return;
 
- const list=el("messageList");
-
- list.innerHTML='<div class="chat-hint">Загружаем сообщения...</div>';
+ const list=el("messageList");list.innerHTML='<div class="chat-hint">Загружаем переписку...</div>';
 
  lastRenderedDateKey=null;
 
@@ -1242,45 +1350,25 @@ async function loadMessages(){
 
   ]);
 
-  if(sent.error)throw sent.error;
-
-  if(received.error)throw received.error;
+  if(sent.error)throw sent.error;if(received.error)throw received.error;
 
   const messages=[...(sent.data||[]),...(received.data||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
 
-  list.replaceChildren();
-
-  knownMessageIds.clear();
-
-  messageElements.clear();
-
-  lastRenderedDateKey=null;
+  list.replaceChildren();knownMessageIds.clear();messageElements.clear();lastRenderedDateKey=null;
 
   if(messages.length===0){
 
-   const hint=document.createElement("div");hint.className="chat-hint";
+   const hint=document.createElement("div");hint.className="chat-hint";hint.textContent="Это начало вашей переписки 💜";list.appendChild(hint);
 
-   hint.textContent="Это начало вашей переписки 💜";
-
-   list.appendChild(hint);
-
-  }else{
-
-   messages.forEach(renderMessage);
-
-  }
+  }else messages.forEach(renderMessage);
 
   scrollMessagesToBottom();
 
  }catch(error){
 
-  list.innerHTML="";
+  list.innerHTML="";const hint=document.createElement("div");hint.className="chat-hint";
 
-  const hint=document.createElement("div");hint.className="chat-hint";
-
-  hint.textContent="Ошибка загрузки сообщений: "+error.message;
-
-  list.appendChild(hint);
+  hint.textContent="Ошибка загрузки сообщений: "+error.message;list.appendChild(hint);
 
  }
 
@@ -1288,171 +1376,91 @@ async function loadMessages(){
 
 function renderMessage(message){
 
- if(knownMessageIds.has(message.id)){
-
-  updateMessageStatus(message.id,message.read_at);
-
-  return;
-
- }
+ if(knownMessageIds.has(message.id)){updateMessageStatus(message.id,message.read_at);return}
 
  knownMessageIds.add(message.id);
 
- const list=el("messageList");
-
- const hint=list.querySelector(".chat-hint");
+ const list=el("messageList"),hint=list.querySelector(".chat-hint");
 
  if(hint&&hint.textContent.includes("начало вашей"))hint.remove();
 
- const messageDate=new Date(message.created_at);
-
- if(Number.isNaN(messageDate.getTime()))return;
+ const messageDate=new Date(message.created_at);if(Number.isNaN(messageDate.getTime()))return;
 
  const dateKey=getDateKey(messageDate);
 
- if(dateKey!==lastRenderedDateKey){
-
-  addDateDivider(messageDate);
-
-  lastRenderedDateKey=dateKey;
-
- }
+ if(dateKey!==lastRenderedDateKey){addDateDivider(messageDate);lastRenderedDateKey=dateKey}
 
  const isMine=message.sender_id===currentUser.id;
 
- const row=document.createElement("div");
+ const row=document.createElement("div");row.className="message-row"+(isMine?" mine":"");
 
- row.className="message-row"+(isMine?" mine":"");
+ const bubble=document.createElement("div");bubble.className="message-bubble";
 
- const bubble=document.createElement("div");
+ const content=document.createElement("div");content.textContent=message.content;
 
- bubble.className="message-bubble";
+ const meta=document.createElement("div");meta.className="message-meta";
 
- const content=document.createElement("div");
+ const time=document.createElement("div");time.className="message-time";
 
- content.textContent=message.content;
+ time.textContent=messageDate.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
 
- const meta=document.createElement("div");
-
- meta.className="message-meta";
-
- const time=document.createElement("div");
-
- time.className="message-time";
-
- time.textContent=messageDate.toLocaleTimeString("ru-RU",{
-
-  hour:"2-digit",
-
-  minute:"2-digit"
-
- });
-
- meta.appendChild(time);
-
- let status=null;
+ meta.appendChild(time);let status=null;
 
  if(isMine){
 
-  status=document.createElement("div");
-
-  status.className="message-status";
+  status=document.createElement("div");status.className="message-status";
 
   status.textContent=message.read_at?"✓✓ Прочитано":"✓ Отправлено";
 
-  if(message.read_at)status.classList.add("read");
-
-  meta.appendChild(status);
+  if(message.read_at)status.classList.add("read");meta.appendChild(status);
 
  }
 
- bubble.append(content,meta);
+ bubble.append(content,meta);row.appendChild(bubble);list.appendChild(row);
 
- row.appendChild(bubble);
-
- list.appendChild(row);
-
- messageElements.set(message.id,{row,status});
-
- scrollMessagesToBottom();
+ messageElements.set(message.id,{row,status});scrollMessagesToBottom();
 
 }
 
-function scrollMessagesToBottom(){
+function scrollMessagesToBottom(){const list=el("messageList");list.scrollTop=list.scrollHeight}
 
- const list=el("messageList");
-
- list.scrollTop=list.scrollHeight;
-
-}
-
-/* REALTIME: НОВЫЕ СООБЩЕНИЯ И ИЗМЕНЕНИЕ СТАТУСОВ */
+/* REALTIME */
 
 function subscribeToMessages(){
 
  if(!currentChatUser||!currentUser)return;
 
- stopMessageRealtime();
-
- const chatId=currentChatUser.id;
+ stopMessageRealtime();const chatId=currentChatUser.id;
 
  messageChannel=client.channel("yami-chat-"+currentUser.id+"-"+chatId);
 
  messageChannel
 
-  .on("postgres_changes",{
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"receiver_id=eq."+currentUser.id},payload=>{
 
-   event:"INSERT",schema:"public",table:"messages",
+  const m=payload.new;
 
-   filter:"receiver_id=eq."+currentUser.id
+  if(currentChatUser&&m.sender_id===currentChatUser.id&&m.receiver_id===currentUser.id){renderMessage(m);markIncomingMessagesRead()}
 
-  },payload=>{
+ })
 
-   const m=payload.new;
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"sender_id=eq."+currentUser.id},payload=>{
 
-   if(currentChatUser&&m.sender_id===currentChatUser.id&&m.receiver_id===currentUser.id){
+  const m=payload.new;
 
-    renderMessage(m);
+  if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id)renderMessage(m);
 
-    markIncomingMessagesRead();
+ })
 
-   }
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:"sender_id=eq."+currentUser.id},payload=>{
 
-  })
+  const m=payload.new;
 
-  .on("postgres_changes",{
+  if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id)updateMessageStatus(m.id,m.read_at);
 
-   event:"INSERT",schema:"public",table:"messages",
+ })
 
-   filter:"sender_id=eq."+currentUser.id
-
-  },payload=>{
-
-   const m=payload.new;
-
-   if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id)renderMessage(m);
-
-  })
-
-  .on("postgres_changes",{
-
-   event:"UPDATE",schema:"public",table:"messages",
-
-   filter:"sender_id=eq."+currentUser.id
-
-  },payload=>{
-
-   const m=payload.new;
-
-   if(currentChatUser&&m.receiver_id===currentChatUser.id&&m.sender_id===currentUser.id){
-
-    updateMessageStatus(m.id,m.read_at);
-
-   }
-
-  })
-
-  .subscribe();
+ .subscribe();
 
 }
 
@@ -1460,15 +1468,11 @@ function subscribeToMessages(){
 
 async function sendMessage(){
 
- const input=el("messageInput");
-
- const button=el("sendMessageButton");
-
- const content=input.value.trim();
+ const input=el("messageInput"),button=el("sendMessageButton"),content=input.value.trim();
 
  if(!content||!currentChatUser||!currentUser)return;
 
- if(content.length>5000){alert("Сообщение слишком длинное.");return;}
+ if(content.length>5000){alert("Сообщение слишком длинное.");return}
 
  button.disabled=true;
 
@@ -1476,69 +1480,45 @@ async function sendMessage(){
 
   const {data,error}=await client.from("messages").insert({
 
-   sender_id:currentUser.id,
-
-   receiver_id:currentChatUser.id,
-
-   content:content
+   sender_id:currentUser.id,receiver_id:currentChatUser.id,content
 
   }).select("id,sender_id,receiver_id,content,created_at,read_at").single();
 
-  if(error)throw error;
+  if(error)throw error;input.value="";if(data)renderMessage(data);
 
-  input.value="";
+ }catch(error){alert("Не удалось отправить сообщение: "+error.message)}
 
-  if(data)renderMessage(data);
-
- }catch(error){
-
-  alert("Не удалось отправить сообщение: "+error.message);
-
- }finally{button.disabled=false;input.focus();}
+ finally{button.disabled=false;input.focus()}
 
 }
 
 el("messageInput").addEventListener("keydown",event=>{
 
- if(event.key==="Enter"&&!event.shiftKey){
-
-  event.preventDefault();
-
-  sendMessage();
-
- }
+ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}
 
 });
 
+/* ВЫХОД И АВТОРИЗАЦИЯ */
+
 async function logout(){
 
- stopMessageRealtime();
+ stopMessageRealtime();const {error}=await client.auth.signOut();
 
- const {error}=await client.auth.signOut();
+ if(error){alert(error.message);return}
 
- if(error){alert(error.message);return;}
+ currentUser=null;currentProfile=null;currentChatUser=null;
 
- currentUser=null;currentChatUser=null;
+ knownMessageIds.clear();messageElements.clear();
 
- knownMessageIds.clear();
+ el("searchResult").textContent="";el("searchUsername").value="";
 
- messageElements.clear();
+ el("addFriendButton").style.display="none";el("writeFriendButton").style.display="none";
 
- el("searchResult").textContent="";
-
- el("searchUsername").value="";
-
- el("addFriendButton").style.display="none";
-
- el("writeFriendButton").style.display="none";
-
- el("incomingRequests").textContent="";
-
- el("requestStatus").textContent="";
+ el("incomingRequests").textContent="";el("requestStatus").textContent="";
 
  el("chatList").replaceChildren();
 
- foundUserId=null;foundUsername=null;
+ foundUserId=null;foundUsername=null;foundDisplayName=null;foundAvatarUrl=null;
 
  showWelcome();
 
@@ -1546,9 +1526,7 @@ async function logout(){
 
 function openModal(type){
 
- authMode=type;
-
- el("modal").style.display="flex";
+ authMode=type;el("modal").style.display="flex";
 
  el("modalTitle").textContent=type==="register"?"Создать аккаунт":"Войти в Yami";
 
@@ -1556,29 +1534,21 @@ function openModal(type){
 
  el("usernameField").style.display=type==="register"?"block":"none";
 
- el("status").textContent="";
-
- el("password").value="";
+ el("status").textContent="";el("password").value="";
 
 }
 
-function closeModal(){el("modal").style.display="none";}
+function closeModal(){el("modal").style.display="none"}
 
 client.auth.onAuthStateChange((event,session)=>{
 
- if(session){
+ if(session){setTimeout(()=>showAccount(),0)}
 
-  setTimeout(()=>showAccount(),0);
+ else{
 
- }else{
+  currentUser=null;currentProfile=null;currentChatUser=null;
 
-  currentUser=null;
-
-  currentChatUser=null;
-
-  stopMessageRealtime();
-
-  showWelcome();
+  stopMessageRealtime();showWelcome();
 
  }
 
